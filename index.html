@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitoring Keuangan</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -317,7 +316,7 @@
 
   <script>
     const DEFAULT_APP_TITLE = 'Monitoring Keuangan';
-    const STORAGE_KEYS = { tx: 'rt_v6_tx', title: 'rt_v6_title', users: 'rt_v6_users', icons: 'rt_v6_icons', cat: 'rt_v6_cat', acc: 'rt_v6_acc', cfg: 'rt_v6_cfg' };
+    const STORAGE_KEYS = { tx: 'rt_v7_tx', title: 'rt_v7_title', users: 'rt_v7_users', icons: 'rt_v7_icons', cat: 'rt_v7_cat', acc: 'rt_v7_acc', cfg: 'rt_v7_cfg' };
     const DEFAULT_USERS = ['Nurul Ainul', 'Adi Aulia', 'Aruna Mazaya'];
     const USER_ICON_OPTIONS = ['user', 'user-check', 'sparkles', 'smile', 'heart', 'crown', 'shield', 'briefcase'];
     const DEFAULT_CATEGORIES = ['Belanja Harian / Dapur', 'Tagihan & Utilitas', 'Transportasi & BBM', 'Makan di Luar', 'Kesehatan', 'Pendidikan & Anak', 'Gaji / Bonus', 'Lainnya'];
@@ -401,6 +400,17 @@
       return s.slice(0, 10);
     }
 
+    function normalizeList(arr) {
+      const seen = new Set();
+      return (Array.isArray(arr) ? arr : []).map((x) => String(x || '').trim()).filter((x) => {
+        if (!x) return false;
+        const k = x.toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    }
+
     function loadState() {
       try { appTitle = localStorage.getItem(STORAGE_KEYS.title) || DEFAULT_APP_TITLE; } catch { appTitle = DEFAULT_APP_TITLE; }
       try { transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.tx) || '[]'); } catch { transactions = []; }
@@ -409,6 +419,12 @@
       try { categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.cat) || 'null') || [...DEFAULT_CATEGORIES]; } catch { categories = [...DEFAULT_CATEGORIES]; }
       try { accounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.acc) || 'null') || [...DEFAULT_ACCOUNTS]; } catch { accounts = [...DEFAULT_ACCOUNTS]; }
       try { syncCfg = { ...syncCfg, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || '{}') }; } catch {}
+
+      users = normalizeList(users);
+      categories = normalizeList(categories);
+      accounts = normalizeList(accounts);
+      if (!users.length) users = [...DEFAULT_USERS];
+      if (!accounts.length) accounts = ['Tunai'];
 
       const fallbackIcons = ['user', 'user-check', 'sparkles'];
       users.forEach((u, i) => { if (!userIcons[u]) userIcons[u] = fallbackIcons[i % fallbackIcons.length]; });
@@ -454,17 +470,21 @@
     function closeBankPicker() { document.getElementById('bankPickerModal').classList.add('hidden'); }
     function renderBankPickerList() {
       const q = (document.getElementById('bankSearchInput').value || '').trim().toLowerCase();
-      const all = Array.from(new Set([...accounts, ...Object.values(BANK_CATALOG).map((b) => b.label)])).filter((n) => n.toLowerCase().includes(q));
-      document.getElementById('bankPickerList').innerHTML = all.length ? all.map((n) => `<button type="button" onclick="selectBank('${escapeHtml(n)}')" class="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-slate-50">${renderBankCircle(n, 'w-9 h-9 text-[10px]')}<span class="text-sm font-medium text-slate-800">${escapeHtml(n)}</span></button>`).join('') : `<div class="p-6 text-center text-sm text-slate-400">Bank tidak ditemukan.</div>`;
+      const filtered = accounts.filter((n) => n.toLowerCase().includes(q));
+      document.getElementById('bankPickerList').innerHTML = filtered.length
+        ? filtered.map((n) => `<button type="button" onclick="selectBank('${escapeHtml(n)}')" class="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-slate-50">${renderBankCircle(n, 'w-9 h-9 text-[10px]')}<span class="text-sm font-medium text-slate-800">${escapeHtml(n)}</span></button>`).join('')
+        : `<div class="p-6 text-center text-sm text-slate-400">Bank tidak ditemukan.</div>`;
     }
     async function selectBank(name) {
-      if (!accounts.includes(name)) { accounts.push(name); saveLocalState(); await syncMeta(); }
+      if (!accounts.some((a) => a.toLowerCase() === name.toLowerCase())) { accounts.push(name); saveLocalState(); await syncMeta(); }
       document.getElementById(activePickerTarget).value = name;
       syncPickerButtons(); closeBankPicker();
     }
     function syncPickerButtons() {
-      const acc = document.getElementById('txAccount').value || accounts[0] || 'BCA';
-      const tgt = document.getElementById('txTargetAccount').value || 'Tunai';
+      const acc = accounts.includes(document.getElementById('txAccount').value) ? document.getElementById('txAccount').value : (accounts[0] || 'Tunai');
+      const tgt = accounts.includes(document.getElementById('txTargetAccount').value) ? document.getElementById('txTargetAccount').value : (accounts.includes('Tunai') ? 'Tunai' : (accounts[0] || 'Tunai'));
+      document.getElementById('txAccount').value = acc;
+      document.getElementById('txTargetAccount').value = tgt;
       document.getElementById('btnPickAccountContent').innerHTML = `${renderBankCircle(acc, 'w-6 h-6 text-[8px]')}<span class="font-medium text-slate-800 truncate">${escapeHtml(acc)}</span>`;
       document.getElementById('btnPickTargetContent').innerHTML = `${renderBankCircle(tgt, 'w-6 h-6 text-[8px]')}<span class="font-medium text-slate-800 truncate">${escapeHtml(tgt)}</span>`;
     }
@@ -592,7 +612,7 @@
 
     function viewReceipt(id) { const tx = transactions.find((t) => String(t.id) === String(id)); if (!tx?.struk) return; document.getElementById('receiptModalImg').src = tx.struk; document.getElementById('receiptModal').classList.remove('hidden'); }
     function clearFilters() { ['filterMonth', 'filterSearch'].forEach((id) => (document.getElementById(id).value = '')); ['filterType', 'filterUser', 'filterAccount', 'filterCategory'].forEach((id) => (document.getElementById(id).value = 'ALL')); renderAll(); }
-    function resetForm() { document.getElementById('txId').value = ''; document.getElementById('txDate').value = normalizeDateYMD(new Date().toISOString()); document.getElementById('txAccount').value = accounts[0] || 'BCA'; document.getElementById('txTargetAccount').value = accounts.includes('Tunai') ? 'Tunai' : (accounts[0] || 'Tunai'); document.getElementById('txDesc').value = ''; document.getElementById('txAmount').value = ''; clearReceipt(); setTxType('expense'); document.getElementById('formTitle').textContent = 'Input Transaksi'; document.getElementById('btnCancelEdit').classList.add('hidden'); syncPickerButtons(); }
+    function resetForm() { document.getElementById('txId').value = ''; document.getElementById('txDate').value = normalizeDateYMD(new Date().toISOString()); document.getElementById('txAccount').value = accounts[0] || 'Tunai'; document.getElementById('txTargetAccount').value = accounts.includes('Tunai') ? 'Tunai' : (accounts[0] || 'Tunai'); document.getElementById('txDesc').value = ''; document.getElementById('txAmount').value = ''; clearReceipt(); setTxType('expense'); document.getElementById('formTitle').textContent = 'Input Transaksi'; document.getElementById('btnCancelEdit').classList.add('hidden'); syncPickerButtons(); }
     function editTx(id) { const tx = transactions.find((t) => String(t.id) === String(id)); if (!tx) return; document.getElementById('txId').value = tx.id; document.getElementById('txDate').value = normalizeDateYMD(tx.tanggal); setTxType(tx.type || 'expense'); document.getElementById('txUser').value = tx.user; document.getElementById('txAccount').value = tx.rekening; if (tx.rekening_tujuan) document.getElementById('txTargetAccount').value = tx.rekening_tujuan; document.getElementById('txCategory').value = tx.kategori; document.getElementById('txDesc').value = tx.deskripsi; document.getElementById('txAmount').value = tx.nominal; if (tx.struk) { currentReceiptDataUrl = tx.struk; document.getElementById('receiptPreviewImg').src = tx.struk; document.getElementById('receiptPreviewWrap').classList.remove('hidden'); document.getElementById('btnClearReceipt').classList.remove('hidden'); } else clearReceipt(); syncPickerButtons(); document.getElementById('formTitle').textContent = 'Edit Transaksi'; document.getElementById('btnCancelEdit').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     async function deleteTx(id) { if (!confirm('Hapus transaksi ini?')) return; transactions = transactions.filter((t) => String(t.id) !== String(id)); saveLocalState(); renderAll(); await sendToSheet({ action: 'delete', id: String(id) }); }
 
@@ -614,12 +634,28 @@
       document.getElementById('categoryListModal').innerHTML = categories.map((c) => `<li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm"><span>${escapeHtml(c)}</span><button type="button" onclick="removeCategory('${escapeHtml(c)}')" class="text-xs text-rose-600 hover:underline">Hapus</button></li>`).join('');
     }
     async function setUserIcon(u, ic) { userIcons[u] = ic; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
-    async function addUserFromModal() { const v = document.getElementById('newUserInput').value.trim(); if (!v || users.includes(v)) return; users.push(v); userIcons[v] = 'user'; document.getElementById('newUserInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function addUserFromModal() { const v = document.getElementById('newUserInput').value.trim(); if (!v || users.some((u) => u.toLowerCase() === v.toLowerCase())) return; users.push(v); userIcons[v] = 'user'; document.getElementById('newUserInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function renameUser(i) { const oldN = users[i]; const next = prompt('Nama user baru:', oldN); if (!next?.trim() || next.trim() === oldN) return; const clean = next.trim(); users[i] = clean; userIcons[clean] = userIcons[oldN] || 'user'; transactions.forEach((t) => { if (t.user === oldN) t.user = clean; }); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function removeUser(i) { if (users.length <= 1) return alert('Minimal 1 user.'); users.splice(i, 1); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
-    async function addAccountFromModal() { const v = document.getElementById('newAccountInput').value.trim(); if (!v || accounts.includes(v)) return; accounts.push(v); document.getElementById('newAccountInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
-    async function removeAccount(n) { accounts = accounts.filter((a) => a !== n); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
-    async function addCategoryFromModal() { const v = document.getElementById('newCategoryInput').value.trim(); if (!v || categories.includes(v)) return; categories.push(v); document.getElementById('newCategoryInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function addAccountFromModal() {
+      const input = document.getElementById('newAccountInput');
+      const v = (input.value || '').trim();
+      if (!v || accounts.some((a) => a.toLowerCase() === v.toLowerCase())) return;
+      accounts.push(v); input.value = '';
+      saveLocalState(); renderMasterLists(); renderAll();
+      if (!document.getElementById('bankPickerModal').classList.contains('hidden')) renderBankPickerList();
+      await syncMeta();
+    }
+    async function removeAccount(n) {
+      accounts = accounts.filter((a) => a !== n);
+      if (!accounts.length) accounts = ['Tunai'];
+      if (document.getElementById('txAccount').value === n) document.getElementById('txAccount').value = accounts[0];
+      if (document.getElementById('txTargetAccount').value === n) document.getElementById('txTargetAccount').value = accounts.includes('Tunai') ? 'Tunai' : accounts[0];
+      saveLocalState(); renderMasterLists(); renderAll();
+      if (!document.getElementById('bankPickerModal').classList.contains('hidden')) renderBankPickerList();
+      await syncMeta();
+    }
+    async function addCategoryFromModal() { const v = document.getElementById('newCategoryInput').value.trim(); if (!v || categories.some((c) => c.toLowerCase() === v.toLowerCase())) return; categories.push(v); document.getElementById('newCategoryInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function removeCategory(n) { categories = categories.filter((c) => c !== n); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function syncMeta() { await sendToSheet({ action: 'sync_all', transactions: [], appTitle, users, userIcons, kategori: categories, rekening: accounts }); }
 
@@ -637,12 +673,18 @@
         transactions = Array.from(map.values());
       }
       if (payload.appTitle) appTitle = String(payload.appTitle);
-      if (payload.hasUsers && Array.isArray(payload.users) && payload.users.length) users = payload.users.map(String);
+      if (payload.hasUsers && Array.isArray(payload.users) && payload.users.length) users = normalizeList(payload.users);
       if (payload.userIcons && typeof payload.userIcons === 'object') userIcons = { ...userIcons, ...payload.userIcons };
-      if (payload.hasKategori && Array.isArray(payload.kategori)) categories = payload.kategori.map(String);
-      if (payload.hasRekening && Array.isArray(payload.rekening)) accounts = payload.rekening.map(String);
+      if (payload.hasKategori && Array.isArray(payload.kategori)) categories = normalizeList(payload.kategori);
+      if (payload.hasRekening && Array.isArray(payload.rekening)) {
+        const cleaned = normalizeList(payload.rekening);
+        if (cleaned.length > 0) accounts = cleaned;
+      }
       syncCfg.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      saveLocalState(); renderAll(); return true;
+      saveLocalState(); renderAll();
+      if (!document.getElementById('masterModal').classList.contains('hidden')) renderMasterLists();
+      if (!document.getElementById('bankPickerModal').classList.contains('hidden')) renderBankPickerList();
+      return true;
     }
 
     async function syncFromSheet(showAlert = false) {
