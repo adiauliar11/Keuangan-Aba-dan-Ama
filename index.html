@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitoring Keuangan Rumah Tangga — 3 User</title>
+  <title>Monitoring Keuangan Rumah Tangga</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -12,15 +13,18 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen">
   <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
     <!-- Header -->
-    <header class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Monitoring Pengeluaran Bulanan</h1>
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Nurul Ainul</span>
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Adi Aulia</span>
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">Aruna Mazaya</span>
+    <header class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <div class="space-y-2">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Monitoring Keuangan Rumah Tangga</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Income • Expense • Ambil Cash • Saldo Rekening • Scan Struk PDF</p>
+          </div>
         </div>
-        <p class="text-sm text-slate-500 mt-1">Sinkronisasi Google Sheets (Apps Script) + cache lokal + kelola rekening & kategori + export PDF.</p>
+        <div id="userPills" class="flex flex-wrap items-center gap-2 pt-0.5"></div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -28,50 +32,78 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="syncStatusText">Mode Lokal (Belum Sync)</span>
         </div>
-        <button onclick="syncFromSheet(true)" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800">Sync / Refresh</button>
-        <button onclick="openMasterModal()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">Kelola Rekening & Kategori</button>
-        <button onclick="openSyncModal()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">Pengaturan Sync</button>
-        <button onclick="exportPDF()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700">Export PDF</button>
+        <button onclick="syncFromSheet(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync
+        </button>
+        <button onclick="openMasterModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Kelola
+        </button>
+        <button onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">
+          <i data-lucide="cloud-cog" class="w-4 h-4"></i> Sync Setup
+        </button>
+        <button onclick="exportPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700">
+          <i data-lucide="file-down" class="w-4 h-4"></i> Export PDF
+        </button>
       </div>
     </header>
 
-    <!-- KPI 3 User -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Total (Filter)</p>
-        <p id="kpiTotal" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
-        <p id="kpiCount" class="text-xs text-slate-400 mt-1">0 transaksi</p>
+    <!-- Ringkasan Utama + Kartu User (Tanpa Label "User 1/2/3") -->
+    <section class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Pemasukan (Filter)</p>
+          <p id="kpiIncome" class="text-xl font-bold text-emerald-700 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Pengeluaran (Filter)</p>
+          <p id="kpiExpense" class="text-xl font-bold text-rose-700 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Selisih Arus Kas (Filter)</p>
+          <p id="kpiNet" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Sisa Saldo Semua Rekening</p>
+          <p id="kpiTotalBalance" class="text-xl font-bold text-blue-700 mt-1">Rp 0</p>
+          <p id="kpiLastSync" class="text-[11px] text-slate-400 mt-0.5">Sync: -</p>
+        </div>
       </div>
-      <div class="bg-white border border-blue-200/80 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-blue-700">Nurul Ainul</p>
-        <p id="kpiNurul" class="text-xl font-bold text-blue-900 mt-1">Rp 0</p>
-        <p class="text-xs text-blue-500 mt-1">User 1</p>
+
+      <div id="userKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Saldo per Rekening -->
+    <section class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Sisa Saldo per Rekening</h2>
+            <p class="text-xs text-slate-500">Dihitung otomatis dari seluruh riwayat Pemasukan, Pengeluaran, dan Ambil Cash.</p>
+          </div>
+        </div>
+        <button onclick="openMasterModal()" class="text-xs font-medium text-blue-600 hover:underline">+ Tambah / Atur Rekening</button>
       </div>
-      <div class="bg-white border border-emerald-200/80 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-emerald-700">Adi Aulia</p>
-        <p id="kpiAdi" class="text-xl font-bold text-emerald-900 mt-1">Rp 0</p>
-        <p class="text-xs text-emerald-500 mt-1">User 2</p>
-      </div>
-      <div class="bg-white border border-rose-200/80 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-rose-700">Aruna Mazaya</p>
-        <p id="kpiAruna" class="text-xl font-bold text-rose-900 mt-1">Rp 0</p>
-        <p class="text-xs text-rose-500 mt-1">User 3</p>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Rekening Terbanyak</p>
-        <p id="kpiTopAccount" class="text-base font-bold text-slate-900 mt-1 truncate">-</p>
-        <p id="kpiLastSync" class="text-xs text-slate-400 mt-1">Sync: -</p>
-      </div>
+      <div id="accountBalanceGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
     </section>
 
     <!-- Form & Grafik -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <form id="txForm" class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+      <form id="txForm" class="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <h2 id="formTitle" class="text-base font-bold text-slate-900">Tambah Pengeluaran</h2>
+          <h2 id="formTitle" class="text-base font-bold text-slate-900">Input Transaksi</h2>
           <button type="button" id="btnCancelEdit" onclick="resetForm()" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800">Batal Edit</button>
         </div>
+
         <input type="hidden" id="txId" />
+        <input type="hidden" id="txType" value="expense" />
+
+        <!-- Tab Jenis Transaksi -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="tabExpense" onclick="setTxType('expense')" class="py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-700 shadow-sm">Pengeluaran</button>
+          <button type="button" id="tabIncome" onclick="setTxType('income')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pemasukan</button>
+          <button type="button" id="tabCash" onclick="setTxType('cash_withdrawal')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600">Ambil Cash</button>
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -80,34 +112,28 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">User</label>
-            <select id="txUser" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="Nurul Ainul">Nurul Ainul</option>
-              <option value="Adi Aulia">Adi Aulia</option>
-              <option value="Aruna Mazaya">Aruna Mazaya</option>
-            </select>
+            <select id="txUser" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-medium text-slate-600">Rekening Sumber</label>
-              <button type="button" onclick="openMasterModal('accounts')" class="text-xs font-medium text-blue-600 hover:underline">Kelola</button>
-            </div>
+            <label id="labelAccount" class="block text-xs font-medium text-slate-600 mb-1">Rekening Sumber</label>
             <select id="txAccount" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
           </div>
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-medium text-slate-600">Kategori</label>
-              <button type="button" onclick="openMasterModal('categories')" class="text-xs font-medium text-blue-600 hover:underline">Kelola</button>
-            </div>
-            <select id="txCategory" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          <div id="wrapCategory">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kategori</label>
+            <select id="txCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div id="wrapTargetAccount" class="hidden">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Masuk ke (Cash)</label>
+            <select id="txTargetAccount" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Deskripsi</label>
-          <input type="text" id="txDesc" required placeholder="Contoh: Belanja bulanan / Makan malam" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="txDesc" required placeholder="Contoh: Belanja dapur / Gaji / Tarik ATM" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
         <div>
@@ -115,57 +141,74 @@
           <input type="number" id="txAmount" required min="1" step="1" placeholder="50000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">Simpan Pengeluaran</button>
+        <!-- Upload Struk & Auto Scan -->
+        <div class="space-y-2 border border-dashed border-slate-300 rounded-2xl p-3 bg-slate-50/70">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="scan-line" class="w-4 h-4"></i> Upload Foto Struk (Auto Scan B/W)
+            </label>
+            <button type="button" id="btnClearReceipt" onclick="clearReceipt()" class="hidden text-xs text-rose-600 hover:underline">Hapus Struk</button>
+          </div>
+          <input type="file" id="txReceiptInput" accept="image/*" capture="environment" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white file:text-xs file:font-medium hover:file:bg-slate-800" />
+          <div id="receiptPreviewWrap" class="hidden pt-1">
+            <p class="text-[11px] text-emerald-700 font-medium mb-1">Hasil Scan (Otomatis masuk ke Lampiran PDF):</p>
+            <img id="receiptPreviewImg" alt="Preview struk scan" class="max-h-40 rounded-lg border border-slate-200 bg-white" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 flex items-center justify-center gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Simpan Transaksi
+        </button>
       </form>
 
-      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold text-slate-900">Ringkasan per Kategori</h2>
+          <h2 class="text-base font-bold text-slate-900">Pengeluaran per Kategori</h2>
           <span class="text-xs text-slate-400">Mengikuti filter aktif</span>
         </div>
-        <div class="relative flex-1 min-h-[260px]">
+        <div class="relative flex-1 min-h-[280px]">
           <canvas id="categoryChart"></canvas>
-          <div id="chartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">Belum ada data untuk ditampilkan pada filter ini.</div>
+          <div id="chartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">Belum ada pengeluaran pada filter ini.</div>
         </div>
       </div>
     </section>
 
     <!-- Filter & Tabel -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <section class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">Periode (Bulan)</label>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Periode</label>
           <input type="month" id="filterMonth" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">User</label>
-          <select id="filterUser" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="ALL">Semua User</option>
-            <option value="Nurul Ainul">Nurul Ainul</option>
-            <option value="Adi Aulia">Adi Aulia</option>
-            <option value="Aruna Mazaya">Aruna Mazaya</option>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Jenis</label>
+          <select id="filterType" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="ALL">Semua</option>
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+            <option value="cash_withdrawal">Ambil Cash</option>
           </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">User</label>
+          <select id="filterUser" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-500 mb-1">Rekening</label>
-          <select id="filterAccount" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="ALL">Semua Rekening</option>
-          </select>
+          <select id="filterAccount" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-500 mb-1">Kategori</label>
-          <select id="filterCategory" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="ALL">Semua Kategori</option>
-          </select>
+          <select id="filterCategory" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-500 mb-1">Cari</label>
-          <input type="text" id="filterSearch" oninput="renderAll()" placeholder="Cari deskripsi..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="filterSearch" oninput="renderAll()" placeholder="Deskripsi..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <button onclick="clearFilters()" class="text-slate-600 hover:text-slate-900 underline">Reset Filter (Tampilkan Semua)</button>
+        <button onclick="clearFilters()" class="text-slate-600 hover:text-slate-900 underline">Reset Filter</button>
         <span id="tableInfo">Menampilkan 0 transaksi</span>
       </div>
 
@@ -174,10 +217,12 @@
           <thead>
             <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
               <th class="py-2.5 px-3">Tanggal</th>
+              <th class="py-2.5 px-3">Jenis</th>
               <th class="py-2.5 px-3">User</th>
               <th class="py-2.5 px-3">Rekening</th>
               <th class="py-2.5 px-3">Kategori</th>
               <th class="py-2.5 px-3">Deskripsi</th>
+              <th class="py-2.5 px-3 text-center">Struk</th>
               <th class="py-2.5 px-3 text-right">Nominal</th>
               <th class="py-2.5 px-3 text-right">Aksi</th>
             </tr>
@@ -188,37 +233,42 @@
     </section>
   </div>
 
-  <!-- Modal Kelola Rekening & Kategori -->
+  <!-- Modal Kelola User, Rekening & Kategori -->
   <div id="masterModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Kelola Rekening & Kategori</h3>
+        <h3 class="text-lg font-bold text-slate-900">Kelola User, Rekening & Kategori</h3>
         <button onclick="closeMasterModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- User -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <h4 class="text-sm font-bold text-slate-800">Daftar User (Bisa Ubah Nama)</h4>
+          <div class="flex gap-2">
+            <input id="newUserInput" type="text" placeholder="Tambah user..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
+            <button type="button" onclick="addUserFromModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-medium">Tambah</button>
+          </div>
+          <ul id="userListModal" class="space-y-1.5 max-h-60 overflow-y-auto"></ul>
+        </div>
         <!-- Rekening -->
         <div class="border border-slate-200 rounded-xl p-4 space-y-3">
           <h4 class="text-sm font-bold text-slate-800">Rekening Sumber</h4>
           <div class="flex gap-2">
-            <input id="newAccountInput" type="text" placeholder="Nama rekening baru..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
-            <button type="button" onclick="addAccountFromModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-sm font-medium">Tambah</button>
+            <input id="newAccountInput" type="text" placeholder="Tambah rekening..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
+            <button type="button" onclick="addAccountFromModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-medium">Tambah</button>
           </div>
           <ul id="accountListModal" class="space-y-1.5 max-h-60 overflow-y-auto"></ul>
         </div>
-
         <!-- Kategori -->
         <div class="border border-slate-200 rounded-xl p-4 space-y-3">
-          <h4 class="text-sm font-bold text-slate-800">Kategori Pengeluaran</h4>
+          <h4 class="text-sm font-bold text-slate-800">Kategori</h4>
           <div class="flex gap-2">
-            <input id="newCategoryInput" type="text" placeholder="Nama kategori baru..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
-            <button type="button" onclick="addCategoryFromModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-sm font-medium">Tambah</button>
+            <input id="newCategoryInput" type="text" placeholder="Tambah kategori..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
+            <button type="button" onclick="addCategoryFromModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-medium">Tambah</button>
           </div>
           <ul id="categoryListModal" class="space-y-1.5 max-h-60 overflow-y-auto"></ul>
         </div>
       </div>
-
-      <p class="text-xs text-slate-500">Menghapus/menghilangkan rekening atau kategori akan menyembunyikannya dari pilihan input baru (riwayat transaksi lama tetap aman) dan menyinkronkan daftar ke Sheet.</p>
     </div>
   </div>
 
@@ -240,170 +290,311 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="saveSyncConfig()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">Simpan & Tes Sync</button>
-          <button onclick="pushAllToSheet()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">Kirim Semua Cache Lokal ke Sheet</button>
+          <button onclick="pushAllToSheet()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">Kirim Semua Cache ke Sheet</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Modal Lihat Struk -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Struk (Versi Scan)</h3>
+        <button onclick="document.getElementById('receiptModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <img id="receiptModalImg" alt="Struk Scan" class="w-full max-h-[70vh] object-contain border border-slate-200 rounded-xl bg-white" />
+    </div>
+  </div>
+
   <script>
-    const USERS = ['Nurul Ainul', 'Adi Aulia', 'Aruna Mazaya'];
-    const STORAGE_KEYS = {
-      tx: 'rt_3user_tx_v1',
-      cat: 'rt_3user_cat_v1',
-      acc: 'rt_3user_acc_v1',
-      cfg: 'rt_3user_cfg_v1'
-    };
-    const DEFAULT_CATEGORIES = [
-      'Belanja Harian / Dapur',
-      'Tagihan & Utilitas',
-      'Transportasi & BBM',
-      'Makan di Luar',
-      'Kesehatan',
-      'Pendidikan & Anak',
-      'Lainnya'
-    ];
+    const STORAGE_KEYS = { tx: 'rt_v4_tx', users: 'rt_v4_users', cat: 'rt_v4_cat', acc: 'rt_v4_acc', cfg: 'rt_v4_cfg' };
+    const DEFAULT_USERS = ['Nurul Ainul', 'Adi Aulia', 'Aruna Mazaya'];
+    const DEFAULT_CATEGORIES = ['Belanja Harian / Dapur', 'Tagihan & Utilitas', 'Transportasi & BBM', 'Makan di Luar', 'Kesehatan', 'Pendidikan & Anak', 'Gaji / Bonus', 'Lainnya'];
     const DEFAULT_ACCOUNTS = ['BCA', 'Mandiri', 'BRI', 'GoPay', 'OVO', 'Tunai'];
+    const USER_STYLES = [
+      { card: 'border-blue-200', title: 'text-blue-700', val: 'text-blue-950', pill: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-600' },
+      { card: 'border-emerald-200', title: 'text-emerald-700', val: 'text-emerald-950', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-600' },
+      { card: 'border-rose-200', title: 'text-rose-700', val: 'text-rose-950', pill: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-600' },
+      { card: 'border-amber-200', title: 'text-amber-700', val: 'text-amber-950', pill: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-600' }
+    ];
 
-    let transactions = [], categories = [], accounts = [], syncCfg = { url: '', pin: '', lastSync: '' }, chartInstance = null;
+    let transactions = [], users = [], categories = [], accounts = [], syncCfg = { url: '', pin: '', lastSync: '' };
+    let currentReceiptDataUrl = '', chartInstance = null;
 
-    function normalizeUser(u) {
-      return USERS.includes(u) ? u : USERS[0];
-    }
-
+    function refreshIcons() { if (window.lucide) lucide.createIcons(); }
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function formatRupiah(num) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(num || 0)); }
     function normalizeDateYMD(val) {
       if (!val) return '';
       const s = String(val).trim();
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
       const d = new Date(s);
-      if (!isNaN(d.getTime())) {
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
+      if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       return s.slice(0, 10);
     }
-
-    function formatRupiah(num) {
-      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(num || 0));
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
+    function initials(name) { return String(name || 'U').split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase(); }
+    function getUserStyle(name) { const idx = Math.max(0, users.indexOf(name)); return USER_STYLES[idx % USER_STYLES.length]; }
 
     function loadState() {
       try { transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.tx) || '[]'); } catch { transactions = []; }
+      try { users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || 'null') || [...DEFAULT_USERS]; } catch { users = [...DEFAULT_USERS]; }
       try { categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.cat) || 'null') || [...DEFAULT_CATEGORIES]; } catch { categories = [...DEFAULT_CATEGORIES]; }
       try { accounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.acc) || 'null') || [...DEFAULT_ACCOUNTS]; } catch { accounts = [...DEFAULT_ACCOUNTS]; }
       try { syncCfg = { ...syncCfg, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || '{}') }; } catch {}
-
       transactions = transactions.map((t) => ({
-        ...t,
         id: String(t.id),
         tanggal: normalizeDateYMD(t.tanggal),
-        user: normalizeUser(t.user),
-        nominal: Number(t.nominal || 0)
+        type: t.type || 'expense',
+        user: String(t.user || users[0] || ''),
+        rekening: String(t.rekening || ''),
+        rekening_tujuan: String(t.rekening_tujuan || ''),
+        kategori: String(t.kategori || ''),
+        deskripsi: String(t.deskripsi || ''),
+        nominal: Number(t.nominal || 0),
+        struk: String(t.struk || '')
       }));
     }
 
     function saveLocalState() {
-      localStorage.setItem(STORAGE_KEYS.tx, JSON.stringify(transactions));
-      localStorage.setItem(STORAGE_KEYS.cat, JSON.stringify(categories));
-      localStorage.setItem(STORAGE_KEYS.acc, JSON.stringify(accounts));
-      localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(syncCfg));
+      try {
+        localStorage.setItem(STORAGE_KEYS.tx, JSON.stringify(transactions));
+        localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+        localStorage.setItem(STORAGE_KEYS.cat, JSON.stringify(categories));
+        localStorage.setItem(STORAGE_KEYS.acc, JSON.stringify(accounts));
+        localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(syncCfg));
+      } catch {
+        alert('Memori lokal hampir penuh karena banyak foto struk. Coba export PDF atau hapus beberapa struk lama.');
+      }
     }
 
     function setSyncStatus(state, text) {
       document.getElementById('syncStatusText').textContent = text;
-      document.getElementById('syncDot').className = 'w-2 h-2 rounded-full ' + (
-        state === 'ok' ? 'bg-emerald-500' :
-        state === 'busy' ? 'bg-amber-500 animate-pulse' :
-        state === 'err' ? 'bg-rose-500' : 'bg-slate-400'
-      );
+      document.getElementById('syncDot').className = 'w-2 h-2 rounded-full ' + (state === 'ok' ? 'bg-emerald-500' : state === 'busy' ? 'bg-amber-500 animate-pulse' : state === 'err' ? 'bg-rose-500' : 'bg-slate-400');
+    }
+
+    // Ubah foto jadi versi scan hitam-putih kontras tinggi
+    document.getElementById('txReceiptInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const dataUrl = await scanReceiptImage(file);
+      currentReceiptDataUrl = dataUrl;
+      document.getElementById('receiptPreviewImg').src = dataUrl;
+      document.getElementById('receiptPreviewWrap').classList.remove('hidden');
+      document.getElementById('btnClearReceipt').classList.remove('hidden');
+    });
+
+    function clearReceipt() {
+      currentReceiptDataUrl = '';
+      document.getElementById('txReceiptInput').value = '';
+      document.getElementById('receiptPreviewWrap').classList.add('hidden');
+      document.getElementById('btnClearReceipt').classList.add('hidden');
+    }
+
+    function scanReceiptImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 800;
+            const scale = Math.min(1, maxW / img.width);
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            let sum = 0;
+            const gray = new Uint8Array(w * h);
+            for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+              const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              gray[p] = g;
+              sum += g;
+            }
+            const avg = sum / (w * h);
+            const threshold = Math.min(200, Math.max(105, avg * 0.92));
+
+            for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+              let v = gray[p];
+              // Contrast boost + background whitening (scan look)
+              if (v > threshold) v = 255;
+              else v = Math.max(0, (v - 20) * 1.15);
+              d[i] = d[i + 1] = d[i + 2] = v;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            resolve(canvas.toDataURL('image/jpeg', 0.65));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setTxType(type) {
+      document.getElementById('txType').value = type;
+      const tabE = document.getElementById('tabExpense');
+      const tabI = document.getElementById('tabIncome');
+      const tabC = document.getElementById('tabCash');
+      [tabE, tabI, tabC].forEach((b) => (b.className = 'py-1.5 rounded-lg text-xs font-semibold text-slate-600'));
+
+      if (type === 'expense') {
+        tabE.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-700 shadow-sm';
+        document.getElementById('labelAccount').textContent = 'Rekening Sumber';
+        document.getElementById('wrapCategory').classList.remove('hidden');
+        document.getElementById('wrapTargetAccount').classList.add('hidden');
+      } else if (type === 'income') {
+        tabI.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm';
+        document.getElementById('labelAccount').textContent = 'Rekening Tujuan';
+        document.getElementById('wrapCategory').classList.remove('hidden');
+        document.getElementById('wrapTargetAccount').classList.add('hidden');
+      } else {
+        tabC.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-700 shadow-sm';
+        document.getElementById('labelAccount').textContent = 'Tarik dari Rekening';
+        document.getElementById('wrapCategory').classList.add('hidden');
+        document.getElementById('wrapTargetAccount').classList.remove('hidden');
+      }
     }
 
     function populateSelects() {
-      const txCat = document.getElementById('txCategory'), filterCat = document.getElementById('filterCategory');
-      const curTxCat = txCat.value, curFilterCat = filterCat.value;
-      const usedCats = Array.from(new Set(transactions.map((t) => t.kategori).filter(Boolean)));
-      const filterCatOptions = Array.from(new Set([...categories, ...usedCats]));
+      const uOpts = users.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      const txUser = document.getElementById('txUser'), fUser = document.getElementById('filterUser');
+      const curTxU = txUser.value, curFU = fUser.value;
+      txUser.innerHTML = uOpts;
+      fUser.innerHTML = `<option value="ALL">Semua User</option>` + Array.from(new Set([...users, ...transactions.map((t) => t.user).filter(Boolean)])).map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      if (users.includes(curTxU)) txUser.value = curTxU;
+      if (curFU === 'ALL' || fUser.innerHTML.includes(`value="${escapeHtml(curFU)}"`)) fUser.value = curFU;
 
-      txCat.innerHTML = categories.length
-        ? categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')
-        : `<option value="">(Tambah kategori dulu)</option>`;
-      filterCat.innerHTML = `<option value="ALL">Semua Kategori</option>` +
-        filterCatOptions.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (categories.includes(curTxCat)) txCat.value = curTxCat;
-      if (curFilterCat === 'ALL' || filterCatOptions.includes(curFilterCat)) filterCat.value = curFilterCat;
+      const aOpts = accounts.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      const txAcc = document.getElementById('txAccount'), txTarget = document.getElementById('txTargetAccount'), fAcc = document.getElementById('filterAccount');
+      const curAcc = txAcc.value, curTgt = txTarget.value, curFA = fAcc.value;
+      txAcc.innerHTML = aOpts;
+      txTarget.innerHTML = aOpts;
+      fAcc.innerHTML = `<option value="ALL">Semua Rekening</option>` + Array.from(new Set([...accounts, ...transactions.map((t) => t.rekening).filter(Boolean)])).map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (accounts.includes(curAcc)) txAcc.value = curAcc;
+      if (accounts.includes(curTgt)) txTarget.value = curTgt;
+      else if (accounts.includes('Tunai')) txTarget.value = 'Tunai';
+      if (curFA === 'ALL' || fAcc.innerHTML.includes(`value="${escapeHtml(curFA)}"`)) fAcc.value = curFA;
 
-      const txAcc = document.getElementById('txAccount'), filterAcc = document.getElementById('filterAccount');
-      const curTxAcc = txAcc.value, curFilterAcc = filterAcc.value;
-      const usedAccs = Array.from(new Set(transactions.map((t) => t.rekening).filter(Boolean)));
-      const filterAccOptions = Array.from(new Set([...accounts, ...usedAccs]));
+      const cOpts = categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      const txCat = document.getElementById('txCategory'), fCat = document.getElementById('filterCategory');
+      const curCat = txCat.value, curFC = fCat.value;
+      txCat.innerHTML = cOpts;
+      fCat.innerHTML = `<option value="ALL">Semua Kategori</option>` + Array.from(new Set([...categories, ...transactions.map((t) => t.kategori).filter(Boolean)])).map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (categories.includes(curCat)) txCat.value = curCat;
+      if (curFC === 'ALL' || fCat.innerHTML.includes(`value="${escapeHtml(curFC)}"`)) fCat.value = curFC;
+    }
 
-      txAcc.innerHTML = accounts.length
-        ? accounts.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('')
-        : `<option value="">(Tambah rekening dulu)</option>`;
-      filterAcc.innerHTML = `<option value="ALL">Semua Rekening</option>` +
-        filterAccOptions.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
-      if (accounts.includes(curTxAcc)) txAcc.value = curTxAcc;
-      if (curFilterAcc === 'ALL' || filterAccOptions.includes(curFilterAcc)) filterAcc.value = curFilterAcc;
+    function computeAccountBalances() {
+      const bal = {};
+      accounts.forEach((a) => (bal[a] = 0));
+      transactions.forEach((t) => {
+        const nom = Number(t.nominal || 0);
+        if (t.type === 'income') {
+          bal[t.rekening] = (bal[t.rekening] || 0) + nom;
+        } else if (t.type === 'cash_withdrawal') {
+          bal[t.rekening] = (bal[t.rekening] || 0) - nom;
+          const tgt = t.rekening_tujuan || 'Tunai';
+          bal[tgt] = (bal[tgt] || 0) + nom;
+        } else {
+          bal[t.rekening] = (bal[t.rekening] || 0) - nom;
+        }
+      });
+      return bal;
+    }
+
+    function quickFilterUser(u) {
+      const el = document.getElementById('filterUser');
+      el.value = el.value === u ? 'ALL' : u;
+      renderAll();
     }
 
     function getFilteredTransactions() {
       const month = document.getElementById('filterMonth').value;
+      const type = document.getElementById('filterType').value;
       const user = document.getElementById('filterUser').value;
       const account = document.getElementById('filterAccount').value;
       const category = document.getElementById('filterCategory').value;
       const search = document.getElementById('filterSearch').value.trim().toLowerCase();
-
       return transactions.filter((t) => {
-        const ymd = normalizeDateYMD(t.tanggal);
-        if (month && !ymd.startsWith(month)) return false;
-        if (user !== 'ALL' && normalizeUser(t.user) !== user) return false;
-        if (account !== 'ALL' && t.rekening !== account) return false;
+        if (month && !normalizeDateYMD(t.tanggal).startsWith(month)) return false;
+        if (type !== 'ALL' && (t.type || 'expense') !== type) return false;
+        if (user !== 'ALL' && t.user !== user) return false;
+        if (account !== 'ALL' && t.rekening !== account && t.rekening_tujuan !== account) return false;
         if (category !== 'ALL' && t.kategori !== category) return false;
         if (search && !`${t.deskripsi} ${t.kategori} ${t.rekening} ${t.user}`.toLowerCase().includes(search)) return false;
         return true;
       }).sort((a, b) => normalizeDateYMD(b.tanggal).localeCompare(normalizeDateYMD(a.tanggal)));
     }
 
-    function userBadgeClass(user) {
-      if (user === 'Adi Aulia') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      if (user === 'Aruna Mazaya') return 'bg-rose-50 text-rose-700 border-rose-200';
-      return 'bg-blue-50 text-blue-700 border-blue-200';
-    }
-
     function renderAll() {
       populateSelects();
       const filtered = getFilteredTransactions();
-      const total = filtered.reduce((s, t) => s + Number(t.nominal || 0), 0);
-      const sumUser = (name) => filtered.filter((t) => normalizeUser(t.user) === name).reduce((s, t) => s + Number(t.nominal || 0), 0);
+      const totalIncome = filtered.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.nominal || 0), 0);
+      const totalExpense = filtered.filter((t) => (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0);
 
-      document.getElementById('kpiTotal').textContent = formatRupiah(total);
-      document.getElementById('kpiCount').textContent = `${filtered.length} transaksi`;
-      document.getElementById('kpiNurul').textContent = formatRupiah(sumUser('Nurul Ainul'));
-      document.getElementById('kpiAdi').textContent = formatRupiah(sumUser('Adi Aulia'));
-      document.getElementById('kpiAruna').textContent = formatRupiah(sumUser('Aruna Mazaya'));
-
-      const accTotals = {};
-      filtered.forEach((t) => { if (t.rekening) accTotals[t.rekening] = (accTotals[t.rekening] || 0) + Number(t.nominal || 0); });
-      const topAcc = Object.entries(accTotals).sort((a, b) => b[1] - a[1])[0];
-      document.getElementById('kpiTopAccount').textContent = topAcc ? `${topAcc[0]} (${formatRupiah(topAcc[1])})` : '-';
+      document.getElementById('kpiIncome').textContent = formatRupiah(totalIncome);
+      document.getElementById('kpiExpense').textContent = formatRupiah(totalExpense);
+      document.getElementById('kpiNet').textContent = formatRupiah(totalIncome - totalExpense);
       document.getElementById('kpiLastSync').textContent = syncCfg.lastSync ? `Sync: ${syncCfg.lastSync}` : 'Sync: -';
 
+      // Saldo per rekening
+      const balances = computeAccountBalances();
+      const totalBal = Object.values(balances).reduce((s, v) => s + Number(v || 0), 0);
+      document.getElementById('kpiTotalBalance').textContent = formatRupiah(totalBal);
+      document.getElementById('accountBalanceGrid').innerHTML = Object.entries(balances).map(([acc, val]) => `
+        <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70">
+          <p class="text-xs font-medium text-slate-500 truncate">${escapeHtml(acc)}</p>
+          <p class="text-sm font-bold ${val < 0 ? 'text-rose-600' : 'text-slate-900'} mt-0.5">${formatRupiah(val)}</p>
+        </div>
+      `).join('');
+
+      // User pills & User KPI cards (tanpa tulisan User 1/2/3)
+      document.getElementById('userPills').innerHTML = users.map((u) => {
+        const st = getUserStyle(u);
+        return `<button type="button" onclick="quickFilterUser('${escapeHtml(u)}')" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border ${st.pill}">
+          <span class="w-4 h-4 rounded-full ${st.dot} text-white flex items-center justify-center text-[9px]">${initials(u)}</span>
+          ${escapeHtml(u)}
+        </button>`;
+      }).join('');
+
+      document.getElementById('userKpiGrid').innerHTML = users.map((u) => {
+        const st = getUserStyle(u);
+        const spent = filtered.filter((t) => t.user === u && (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0);
+        return `<div class="bg-white border ${st.card} rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-semibold ${st.title}">${escapeHtml(u)}</p>
+          <p class="text-xl font-bold ${st.val} mt-1">${formatRupiah(spent)}</p>
+        </div>`;
+      }).join('');
+
+      // Tabel
       const tbody = document.getElementById('txTableBody');
       document.getElementById('tableInfo').textContent = `Menampilkan ${filtered.length} dari ${transactions.length} transaksi`;
       tbody.innerHTML = !filtered.length
-        ? `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada transaksi sesuai filter.</td></tr>`
+        ? `<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada transaksi sesuai filter.</td></tr>`
         : filtered.map((t) => {
-            const u = normalizeUser(t.user);
+            const tp = t.type || 'expense';
+            const typeBadge = tp === 'income'
+              ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Income</span>'
+              : tp === 'cash_withdrawal'
+              ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Ambil Cash</span>'
+              : '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">Expense</span>';
+            const rekText = tp === 'cash_withdrawal' ? `${escapeHtml(t.rekening)} → ${escapeHtml(t.rekening_tujuan || 'Tunai')}` : escapeHtml(t.rekening);
+            const strukBtn = t.struk ? `<button onclick="viewReceipt('${escapeHtml(t.id)}')" class="text-xs text-blue-600 hover:underline">Lihat</button>` : '<span class="text-xs text-slate-300">-</span>';
             return `<tr class="hover:bg-slate-50">
               <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(normalizeDateYMD(t.tanggal))}</td>
-              <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 text-xs font-semibold rounded-full border ${userBadgeClass(u)}">${escapeHtml(u)}</span></td>
-              <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(t.rekening)}</td>
-              <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(t.kategori)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${typeBadge}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap font-medium">${escapeHtml(t.user)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${rekText}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(tp === 'cash_withdrawal' ? 'Tarik Tunai' : t.kategori)}</td>
               <td class="py-2.5 px-3">${escapeHtml(t.deskripsi)}</td>
-              <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${formatRupiah(t.nominal)}</td>
+              <td class="py-2.5 px-3 text-center">${strukBtn}</td>
+              <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap ${tp === 'income' ? 'text-emerald-700' : tp === 'expense' ? 'text-rose-700' : 'text-blue-700'}">${formatRupiah(t.nominal)}</td>
               <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
                 <button onclick="editTx('${escapeHtml(t.id)}')" class="text-xs text-blue-600 hover:underline">Edit</button>
                 <button onclick="deleteTx('${escapeHtml(t.id)}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
@@ -412,11 +603,15 @@
           }).join('');
 
       renderChart(filtered);
+      refreshIcons();
     }
 
     function renderChart(filtered) {
       const catTotals = {};
-      filtered.forEach((t) => { const k = t.kategori || 'Lainnya'; catTotals[k] = (catTotals[k] || 0) + Number(t.nominal || 0); });
+      filtered.filter((t) => (t.type || 'expense') === 'expense').forEach((t) => {
+        const k = t.kategori || 'Lainnya';
+        catTotals[k] = (catTotals[k] || 0) + Number(t.nominal || 0);
+      });
       const labels = Object.keys(catTotals), values = Object.values(catTotals);
       const emptyEl = document.getElementById('chartEmpty');
       if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
@@ -424,14 +619,21 @@
       emptyEl.classList.add('hidden');
       chartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), {
         type: 'bar',
-        data: { labels, datasets: [{ label: 'Nominal (Rp)', data: values, backgroundColor: '#0f172a', borderRadius: 8 }] },
+        data: { labels, datasets: [{ label: 'Pengeluaran (Rp)', data: values, backgroundColor: '#0f172a', borderRadius: 8 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => 'Rp ' + Number(v).toLocaleString('id-ID') } } } }
       });
     }
 
+    function viewReceipt(id) {
+      const tx = transactions.find((t) => String(t.id) === String(id));
+      if (!tx || !tx.struk) return;
+      document.getElementById('receiptModalImg').src = tx.struk;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
     function clearFilters() {
       ['filterMonth', 'filterSearch'].forEach((id) => (document.getElementById(id).value = ''));
-      ['filterUser', 'filterAccount', 'filterCategory'].forEach((id) => (document.getElementById(id).value = 'ALL'));
+      ['filterType', 'filterUser', 'filterAccount', 'filterCategory'].forEach((id) => (document.getElementById(id).value = 'ALL'));
       renderAll();
     }
 
@@ -440,7 +642,9 @@
       document.getElementById('txDate').value = normalizeDateYMD(new Date().toISOString());
       document.getElementById('txDesc').value = '';
       document.getElementById('txAmount').value = '';
-      document.getElementById('formTitle').textContent = 'Tambah Pengeluaran';
+      clearReceipt();
+      setTxType('expense');
+      document.getElementById('formTitle').textContent = 'Input Transaksi';
       document.getElementById('btnCancelEdit').classList.add('hidden');
     }
 
@@ -449,15 +653,20 @@
       if (!tx) return;
       document.getElementById('txId').value = tx.id;
       document.getElementById('txDate').value = normalizeDateYMD(tx.tanggal);
-      document.getElementById('txUser').value = normalizeUser(tx.user);
-      if (!accounts.includes(tx.rekening) && tx.rekening) accounts.push(tx.rekening);
-      if (!categories.includes(tx.kategori) && tx.kategori) categories.push(tx.kategori);
-      populateSelects();
+      setTxType(tx.type || 'expense');
+      document.getElementById('txUser').value = tx.user;
       document.getElementById('txAccount').value = tx.rekening;
+      if (tx.rekening_tujuan) document.getElementById('txTargetAccount').value = tx.rekening_tujuan;
       document.getElementById('txCategory').value = tx.kategori;
       document.getElementById('txDesc').value = tx.deskripsi;
       document.getElementById('txAmount').value = tx.nominal;
-      document.getElementById('formTitle').textContent = 'Edit Pengeluaran';
+      if (tx.struk) {
+        currentReceiptDataUrl = tx.struk;
+        document.getElementById('receiptPreviewImg').src = tx.struk;
+        document.getElementById('receiptPreviewWrap').classList.remove('hidden');
+        document.getElementById('btnClearReceipt').classList.remove('hidden');
+      } else { clearReceipt(); }
+      document.getElementById('formTitle').textContent = 'Edit Transaksi';
       document.getElementById('btnCancelEdit').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -469,98 +678,63 @@
       await sendToSheet({ action: 'delete', id: String(id) });
     }
 
-    // Kelola Rekening & Kategori (Tambah & Hilangkan)
-    function openMasterModal(focusTab) {
-      renderMasterLists();
-      document.getElementById('masterModal').classList.remove('hidden');
-      if (focusTab === 'accounts') document.getElementById('newAccountInput').focus();
-      if (focusTab === 'categories') document.getElementById('newCategoryInput').focus();
-    }
-
-    function closeMasterModal() {
-      document.getElementById('masterModal').classList.add('hidden');
-    }
-
-    function renderMasterLists() {
-      const accUl = document.getElementById('accountListModal');
-      accUl.innerHTML = accounts.length
-        ? accounts.map((a) => `<li class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
-            <span>${escapeHtml(a)}</span>
-            <button type="button" onclick="removeAccount('${escapeHtml(a)}')" class="text-xs text-rose-600 hover:underline">Hilangkan</button>
-          </li>`).join('')
-        : `<li class="text-xs text-slate-400 py-2">Belum ada rekening aktif.</li>`;
-
-      const catUl = document.getElementById('categoryListModal');
-      catUl.innerHTML = categories.length
-        ? categories.map((c) => `<li class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
-            <span>${escapeHtml(c)}</span>
-            <button type="button" onclick="removeCategory('${escapeHtml(c)}')" class="text-xs text-rose-600 hover:underline">Hilangkan</button>
-          </li>`).join('')
-        : `<li class="text-xs text-slate-400 py-2">Belum ada kategori aktif.</li>`;
-    }
-
-    async function addAccountFromModal() {
-      const inp = document.getElementById('newAccountInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      if (!accounts.includes(val)) accounts.push(val);
-      inp.value = '';
-      saveLocalState(); renderMasterLists(); renderAll();
-      await sendToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
-    }
-
-    async function removeAccount(name) {
-      accounts = accounts.filter((a) => a !== name);
-      saveLocalState(); renderMasterLists(); renderAll();
-      await sendToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
-    }
-
-    async function addCategoryFromModal() {
-      const inp = document.getElementById('newCategoryInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      if (!categories.includes(val)) categories.push(val);
-      inp.value = '';
-      saveLocalState(); renderMasterLists(); renderAll();
-      await sendToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
-    }
-
-    async function removeCategory(name) {
-      categories = categories.filter((c) => c !== name);
-      saveLocalState(); renderMasterLists(); renderAll();
-      await sendToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
-    }
-
     document.getElementById('txForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const type = document.getElementById('txType').value;
       const tx = {
         id: document.getElementById('txId').value || 'tx_' + Date.now(),
         tanggal: normalizeDateYMD(document.getElementById('txDate').value),
-        user: normalizeUser(document.getElementById('txUser').value),
+        type,
+        user: document.getElementById('txUser').value,
         rekening: document.getElementById('txAccount').value,
-        kategori: document.getElementById('txCategory').value,
+        rekening_tujuan: type === 'cash_withdrawal' ? document.getElementById('txTargetAccount').value : '',
+        kategori: type === 'cash_withdrawal' ? 'Tarik Tunai' : document.getElementById('txCategory').value,
         deskripsi: document.getElementById('txDesc').value.trim(),
-        nominal: Number(document.getElementById('txAmount').value || 0)
+        nominal: Number(document.getElementById('txAmount').value || 0),
+        struk: currentReceiptDataUrl || ''
       };
       const idx = transactions.findIndex((t) => String(t.id) === String(tx.id));
       if (idx !== -1) transactions[idx] = tx; else transactions.unshift(tx);
       saveLocalState(); resetForm(); renderAll();
-      await sendToSheet({ action: 'upsert', transaction: tx, kategori: categories, rekening: accounts });
+      await sendToSheet({ action: 'upsert', transaction: tx, users, kategori: categories, rekening: accounts });
     });
 
-    function openSyncModal() {
-      document.getElementById('syncUrlInput').value = syncCfg.url || '';
-      document.getElementById('syncPinInput').value = syncCfg.pin || '';
-      document.getElementById('syncModal').classList.remove('hidden');
+    // Modal Kelola (User, Rekening, Kategori)
+    function openMasterModal() { renderMasterLists(); document.getElementById('masterModal').classList.remove('hidden'); }
+    function closeMasterModal() { document.getElementById('masterModal').classList.add('hidden'); }
+    function renderMasterLists() {
+      document.getElementById('userListModal').innerHTML = users.map((u, i) => `
+        <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
+          <span class="truncate">${escapeHtml(u)}</span>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="renameUser(${i})" class="text-xs text-blue-600 hover:underline">Ubah</button>
+            <button type="button" onclick="removeUser(${i})" class="text-xs text-rose-600 hover:underline">Hapus</button>
+          </div>
+        </li>`).join('');
+      document.getElementById('accountListModal').innerHTML = accounts.map((a) => `
+        <li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
+          <span>${escapeHtml(a)}</span>
+          <button type="button" onclick="removeAccount('${escapeHtml(a)}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+        </li>`).join('');
+      document.getElementById('categoryListModal').innerHTML = categories.map((c) => `
+        <li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm">
+          <span>${escapeHtml(c)}</span>
+          <button type="button" onclick="removeCategory('${escapeHtml(c)}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+        </li>`).join('');
     }
-    function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
+    async function addUserFromModal() { const v = document.getElementById('newUserInput').value.trim(); if (!v || users.includes(v)) return; users.push(v); document.getElementById('newUserInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function renameUser(i) { const oldName = users[i]; const next = prompt('Nama user baru:', oldName); if (!next || !next.trim() || next.trim() === oldName) return; const clean = next.trim(); users[i] = clean; transactions.forEach((t) => { if (t.user === oldName) t.user = clean; }); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function removeUser(i) { if (users.length <= 1) { alert('Minimal harus ada 1 user.'); return; } users.splice(i, 1); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function addAccountFromModal() { const v = document.getElementById('newAccountInput').value.trim(); if (!v || accounts.includes(v)) return; accounts.push(v); document.getElementById('newAccountInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function removeAccount(name) { accounts = accounts.filter((a) => a !== name); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function addCategoryFromModal() { const v = document.getElementById('newCategoryInput').value.trim(); if (!v || categories.includes(v)) return; categories.push(v); document.getElementById('newCategoryInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function removeCategory(name) { categories = categories.filter((c) => c !== name); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function syncMeta() { await sendToSheet({ action: 'sync_all', transactions: [], users, kategori: categories, rekening: accounts }); }
 
-    async function saveSyncConfig() {
-      syncCfg.url = document.getElementById('syncUrlInput').value.trim();
-      syncCfg.pin = document.getElementById('syncPinInput').value.trim();
-      saveLocalState(); closeSyncModal();
-      await syncFromSheet(true);
-    }
+    // Sync
+    function openSyncModal() { document.getElementById('syncUrlInput').value = syncCfg.url || ''; document.getElementById('syncPinInput').value = syncCfg.pin || ''; document.getElementById('syncModal').classList.remove('hidden'); }
+    function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
+    async function saveSyncConfig() { syncCfg.url = document.getElementById('syncUrlInput').value.trim(); syncCfg.pin = document.getElementById('syncPinInput').value.trim(); saveLocalState(); closeSyncModal(); await syncFromSheet(true); }
 
     function mergeRemoteData(payload) {
       if (!payload || payload.status !== 'ok') return false;
@@ -572,17 +746,21 @@
           map.set(String(t.id), {
             id: String(t.id),
             tanggal: normalizeDateYMD(t.tanggal),
-            user: normalizeUser(t.user),
+            type: t.type || 'expense',
+            user: String(t.user || users[0] || ''),
             rekening: String(t.rekening || ''),
+            rekening_tujuan: String(t.rekening_tujuan || ''),
             kategori: String(t.kategori || ''),
             deskripsi: String(t.deskripsi || ''),
-            nominal: Number(t.nominal || 0)
+            nominal: Number(t.nominal || 0),
+            struk: String(t.struk || '')
           });
         });
         transactions = Array.from(map.values());
       }
-      if (Array.isArray(payload.kategori)) categories = payload.kategori.map(String);
-      if (Array.isArray(payload.rekening)) accounts = payload.rekening.map(String);
+      if (payload.hasUsers && Array.isArray(payload.users) && payload.users.length) users = payload.users.map(String);
+      if (payload.hasKategori && Array.isArray(payload.kategori)) categories = payload.kategori.map(String);
+      if (payload.hasRekening && Array.isArray(payload.rekening)) accounts = payload.rekening.map(String);
       syncCfg.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       saveLocalState(); renderAll();
       return true;
@@ -596,74 +774,82 @@
         const res = await fetch(`${syncCfg.url}${sep}pin=${encodeURIComponent(syncCfg.pin || '')}&t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
         if (mergeRemoteData(data)) setSyncStatus('ok', 'Tersinkron ke Sheet');
-        else { setSyncStatus('err', data.message || 'Gagal Sync'); if (showAlert) alert('Sync gagal: ' + (data.message || 'Respons tidak valid')); }
-      } catch {
-        setSyncStatus('err', 'Gagal Konek (Pakai Cache)');
-        if (showAlert) alert('Gagal konek ke Google Sheets.');
-      }
+        else { setSyncStatus('err', data.message || 'Gagal Sync'); if (showAlert) alert('Sync gagal: ' + (data.message || '')); }
+      } catch { setSyncStatus('err', 'Gagal Konek (Cache Lokal)'); }
     }
 
     async function sendToSheet(payload) {
       if (!syncCfg.url) return;
       setSyncStatus('busy', 'Mengirim ke Sheet...');
       try {
-        const res = await fetch(syncCfg.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...payload, pin: syncCfg.pin || '' })
-        });
+        const res = await fetch(syncCfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, pin: syncCfg.pin || '' }) });
         const data = await res.json();
         if (mergeRemoteData(data)) { setSyncStatus('ok', 'Tersinkron ke Sheet'); return; }
       } catch {}
-
-      try {
-        const sep = syncCfg.url.includes('?') ? '&' : '?';
-        const compactPayload = JSON.stringify({
-          transaction: payload.transaction,
-          kategori: payload.kategori,
-          rekening: payload.rekening
-        });
-        const url = `${syncCfg.url}${sep}action=${encodeURIComponent(payload.action || 'upsert')}&id=${encodeURIComponent(payload.id || '')}&pin=${encodeURIComponent(syncCfg.pin || '')}&payload=${encodeURIComponent(compactPayload)}&t=${Date.now()}`;
-        const res = await fetch(url, { cache: 'no-store' });
-        const data = await res.json();
-        if (mergeRemoteData(data)) setSyncStatus('ok', 'Tersinkron ke Sheet');
-        else setSyncStatus('err', data.message || 'Gagal Simpan Sheet');
-      } catch {
-        setSyncStatus('err', 'Tersimpan Lokal (Pending Sync)');
-      }
+      setSyncStatus('err', 'Tersimpan Lokal (Pending Sync)');
     }
 
     async function pushAllToSheet() {
       if (!syncCfg.url) { alert('Isi Web App URL dulu.'); return; }
-      setSyncStatus('busy', 'Mengirim semua data...');
-      for (const tx of transactions) {
-        await sendToSheet({ action: 'upsert', transaction: tx });
-      }
-      await sendToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
-      alert('Selesai mengirim semua data & daftar rekening/kategori ke Sheet.');
+      for (const tx of transactions) await sendToSheet({ action: 'upsert', transaction: tx });
+      await syncMeta();
+      alert('Selesai mengirim semua data ke Sheet.');
     }
 
+    // Export PDF + Lampiran Struk Versi Scan
     function exportPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape' });
       const filtered = getFilteredTransactions();
-      const total = filtered.reduce((s, t) => s + Number(t.nominal || 0), 0);
-      const sumUser = (name) => filtered.filter((t) => normalizeUser(t.user) === name).reduce((s, t) => s + Number(t.nominal || 0), 0);
+      const balances = computeAccountBalances();
+      const totalIn = filtered.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.nominal || 0), 0);
+      const totalOut = filtered.filter((t) => (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0);
 
       doc.setFontSize(15);
-      doc.text('Laporan Pengeluaran Bulanan Rumah Tangga (3 User)', 14, 16);
-      doc.setFontSize(10);
-      doc.text(
-        `Total: ${formatRupiah(total)} | Nurul Ainul: ${formatRupiah(sumUser('Nurul Ainul'))} | Adi Aulia: ${formatRupiah(sumUser('Adi Aulia'))} | Aruna Mazaya: ${formatRupiah(sumUser('Aruna Mazaya'))}`,
-        14,
-        23
-      );
+      doc.text('Laporan Keuangan Rumah Tangga', 14, 15);
+      doc.setFontSize(9.5);
+      doc.text(`Pemasukan: ${formatRupiah(totalIn)} | Pengeluaran: ${formatRupiah(totalOut)} | Selisih: ${formatRupiah(totalIn - totalOut)}`, 14, 22);
+
+      const balText = Object.entries(balances).map(([k, v]) => `${k}: ${formatRupiah(v)}`).join('   •   ');
+      doc.setFontSize(8.5);
+      doc.text(`Sisa Saldo Rekening — ${balText}`, 14, 28, { maxWidth: 270 });
+
       doc.autoTable({
-        startY: 28,
-        head: [['Tanggal', 'User', 'Rekening', 'Kategori', 'Deskripsi', 'Nominal']],
-        body: filtered.map((t) => [normalizeDateYMD(t.tanggal), normalizeUser(t.user), t.rekening, t.kategori, t.deskripsi, formatRupiah(t.nominal)])
+        startY: 34,
+        head: [['Tanggal', 'Jenis', 'User', 'Rekening', 'Kategori', 'Deskripsi', 'Nominal']],
+        body: filtered.map((t) => [
+          normalizeDateYMD(t.tanggal),
+          t.type === 'income' ? 'Income' : t.type === 'cash_withdrawal' ? 'Ambil Cash' : 'Expense',
+          t.user,
+          t.type === 'cash_withdrawal' ? `${t.rekening} -> ${t.rekening_tujuan || 'Tunai'}` : t.rekening,
+          t.type === 'cash_withdrawal' ? 'Tarik Tunai' : t.kategori,
+          t.deskripsi,
+          formatRupiah(t.nominal)
+        ])
       });
-      doc.save('laporan-keuangan-3-user.pdf');
+
+      const withReceipts = filtered.filter((t) => t.struk && t.struk.startsWith('data:image/'));
+      if (withReceipts.length > 0) {
+        doc.addPage();
+        doc.setFontSize(14);
+        doc.text('Lampiran Struk (Versi Scan)', 14, 15);
+        let x = 14, y = 24, boxW = 86, boxH = 115, col = 0;
+        withReceipts.forEach((tx, idx) => {
+          if (idx > 0 && col === 0 && y + boxH > 195) { doc.addPage(); y = 20; }
+          doc.setDrawColor(210);
+          doc.rect(x, y, boxW, boxH);
+          doc.setFontSize(8);
+          doc.text(`${normalizeDateYMD(tx.tanggal)} | ${tx.user} | ${formatRupiah(tx.nominal)}`, x + 2, y + 5, { maxWidth: boxW - 4 });
+          doc.text(String(tx.deskripsi || '').slice(0, 40), x + 2, y + 9.5, { maxWidth: boxW - 4 });
+          try {
+            doc.addImage(tx.struk, 'JPEG', x + 3, y + 12, boxW - 6, boxH - 15, undefined, 'FAST');
+          } catch {}
+          col++;
+          if (col >= 3) { col = 0; x = 14; y += boxH + 6; } else { x += boxW + 6; }
+        });
+      }
+
+      doc.save('laporan-keuangan-rumah-tangga.pdf');
     }
 
     loadState(); resetForm(); renderAll();
