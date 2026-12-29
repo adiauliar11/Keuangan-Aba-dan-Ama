@@ -47,9 +47,9 @@
       </div>
     </header>
 
-    <!-- KPI Utama + Kartu User -->
+    <!-- KPI Utama (Tanpa Selisih Arus Kas) + Pemisahan Harian vs Tabungan -->
     <section class="space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between text-slate-500">
             <p class="text-xs font-medium">Total Pemasukan (Filter)</p>
@@ -68,19 +68,28 @@
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between text-slate-500">
-            <p class="text-xs font-medium">Selisih Arus Kas (Filter)</p>
-            <span id="kpiNetIcon" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"></span>
-          </div>
-          <p id="kpiNet" class="text-xl font-bold text-slate-900 mt-1.5">Rp 0</p>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <div class="flex items-center justify-between text-slate-500">
             <p class="text-xs font-medium">Total Sisa Saldo Semua Rekening</p>
             <span id="kpiBalanceIcon" class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"></span>
           </div>
           <p id="kpiTotalBalance" class="text-xl font-bold text-blue-700 mt-1.5">Rp 0</p>
           <p id="kpiLastSync" class="text-[11px] text-slate-400 mt-0.5">Sync: -</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-amber-700">Saldo Harian / Siap Pakai</p>
+            <p id="kpiDailyBalance" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
+          </div>
+          <span class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center" id="kpiDailyIcon"></span>
+        </div>
+        <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-emerald-700">Saldo Tabungan / Dikunci</p>
+            <p id="kpiSavingsBalance" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
+          </div>
+          <span class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center" id="kpiSavingsIcon"></span>
         </div>
       </div>
 
@@ -97,7 +106,7 @@
             <p class="text-xs text-slate-500">Dihitung otomatis dari Pemasukan, Pengeluaran, Mutasi, dan Ambil Cash.</p>
           </div>
         </div>
-        <button onclick="openMasterModal()" class="text-xs font-medium text-blue-600 hover:underline">+ Tambah / Atur Rekening</button>
+        <button onclick="openMasterModal()" class="text-xs font-medium text-blue-600 hover:underline">+ Tambah / Atur Rekening & Ikon</button>
       </div>
       <div id="accountBalanceGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
     </section>
@@ -158,7 +167,7 @@
 
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Deskripsi</label>
-          <input type="text" id="txDesc" required placeholder="Contoh: Top up GoPay / Belanja dapur / Tarik ATM" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="txDesc" required placeholder="Contoh: Pindah ke Tabungan / Belanja dapur" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
         <div>
@@ -274,11 +283,11 @@
     </div>
   </div>
 
-  <!-- Modal Kelola User, Ikon, Rekening & Kategori -->
+  <!-- Modal Kelola User, Rekening (Pos + Ikon) & Kategori -->
   <div id="masterModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Kelola User, Ikon, Rekening & Kategori</h3>
+        <h3 class="text-lg font-bold text-slate-900">Kelola User, Rekening & Kategori</h3>
         <button onclick="closeMasterModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -290,14 +299,25 @@
           </div>
           <ul id="userListModal" class="space-y-2 max-h-64 overflow-y-auto"></ul>
         </div>
+
         <div class="border border-slate-200 rounded-xl p-4 space-y-3">
-          <h4 class="text-sm font-bold text-slate-800">Rekening</h4>
-          <div class="flex gap-2">
-            <input id="newAccountInput" type="text" placeholder="Tambah rekening..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
-            <button type="button" onclick="addAccountFromModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-medium">Tambah</button>
+          <h4 class="text-sm font-bold text-slate-800">Rekening (Pos & Ikon)</h4>
+          <div class="space-y-2">
+            <div class="flex gap-2">
+              <input id="newAccountInput" type="text" placeholder="Nama rekening..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
+              <select id="newAccountRole" class="rounded-xl border border-slate-300 px-2 py-1.5 text-xs bg-white">
+                <option value="daily">Harian</option>
+                <option value="savings">Tabungan</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div id="newAccountIconPicker" class="flex flex-wrap gap-1"></div>
+              <button type="button" onclick="addAccountFromModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-medium shrink-0">Tambah</button>
+            </div>
           </div>
-          <ul id="accountListModal" class="space-y-1.5 max-h-64 overflow-y-auto"></ul>
+          <ul id="accountListModal" class="space-y-2 max-h-64 overflow-y-auto"></ul>
         </div>
+
         <div class="border border-slate-200 rounded-xl p-4 space-y-3">
           <h4 class="text-sm font-bold text-slate-800">Kategori</h4>
           <div class="flex gap-2">
@@ -341,11 +361,12 @@
 
   <script>
     const DEFAULT_APP_TITLE = 'Monitoring Keuangan';
-    const STORAGE_KEYS = { tx: 'rt_v9_tx', title: 'rt_v9_title', users: 'rt_v9_users', icons: 'rt_v9_icons', cat: 'rt_v9_cat', acc: 'rt_v9_acc', cfg: 'rt_v9_cfg' };
+    const STORAGE_KEYS = { tx: 'rt_v10_tx', title: 'rt_v10_title', users: 'rt_v10_users', icons: 'rt_v10_icons', accIcons: 'rt_v10_acc_icons', accRoles: 'rt_v10_acc_roles', cat: 'rt_v10_cat', acc: 'rt_v10_acc', cfg: 'rt_v10_cfg' };
     const DEFAULT_USERS = ['Nurul Ainul', 'Adi Aulia', 'Aruna Mazaya'];
     const USER_ICON_OPTIONS = ['user', 'user-check', 'sparkles', 'smile', 'heart', 'crown', 'shield', 'briefcase'];
+    const ACCOUNT_ICON_OPTIONS = ['landmark', 'wallet', 'piggy-bank', 'vault', 'credit-card', 'coins', 'banknote'];
     const DEFAULT_CATEGORIES = ['Belanja Harian / Dapur', 'Tagihan & Utilitas', 'Transportasi & BBM', 'Makan di Luar', 'Kesehatan', 'Pendidikan & Anak', 'Gaji / Bonus', 'Lainnya'];
-    const DEFAULT_ACCOUNTS = ['BCA', 'Bank Jago', 'Mandiri', 'BRI', 'BNI', 'CIMB Niaga', 'Permata Bank', 'Seabank', 'Aladin Syariah', 'GoPay', 'OVO', 'Tunai'];
+    const DEFAULT_ACCOUNTS = ['BCA', 'Bank Jago', 'BNI', 'Seabank', 'GoPay', 'Tunai', 'ShopeePay', 'BSI', 'Bank Jakarta'];
     const USER_STYLES = [
       { card: 'border-blue-200', title: 'text-blue-700', val: 'text-blue-950', pill: 'bg-blue-50 text-blue-700 border-blue-200' },
       { card: 'border-emerald-200', title: 'text-emerald-700', val: 'text-emerald-950', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
@@ -358,12 +379,11 @@
       'mandiri': { label: 'Mandiri', short: 'MDR', bg: '#14377d', fg: '#facc15', img: './assets/banks/mandiri.png' },
       'bri': { label: 'BRI', short: 'BRI', bg: '#00529c', fg: '#ffffff', img: './assets/banks/bri.png' },
       'bni': { label: 'BNI', short: 'BNI', bg: '#f15a24', fg: '#ffffff', img: './assets/banks/bni.png' },
-      'cimb niaga': { label: 'CIMB Niaga', short: 'CIMB', bg: '#790008', fg: '#ffffff', img: './assets/banks/cimb.png' },
-      'permata bank': { label: 'Permata Bank', short: 'PM', bg: '#0066ff', fg: '#ffffff', img: './assets/banks/permata.png' },
       'seabank': { label: 'Seabank', short: 'S', bg: '#ee4d2d', fg: '#ffffff', img: './assets/banks/seabank.png' },
-      'aladin syariah': { label: 'Aladin Syariah', short: 'AL', bg: '#2563eb', fg: '#ffffff', img: './assets/banks/aladin.png' },
       'gopay': { label: 'GoPay', short: 'GP', bg: '#00aa13', fg: '#ffffff', img: './assets/banks/gopay.png' },
-      'ovo': { label: 'OVO', short: 'OVO', bg: '#4c2a86', fg: '#ffffff', img: './assets/banks/ovo.png' },
+      'shopeepay': { label: 'ShopeePay', short: 'SP', bg: '#ee4d2d', fg: '#ffffff', img: './assets/banks/shopeepay.png' },
+      'bsi': { label: 'BSI', short: 'BSI', bg: '#00a39d', fg: '#ffffff', img: './assets/banks/bsi.png' },
+      'bank jakarta': { label: 'Bank Jakarta', short: 'BJ', bg: '#1d4ed8', fg: '#ffffff', img: '' },
       'tunai': { label: 'Tunai', short: 'CASH', bg: '#334155', fg: '#ffffff', img: '' }
     };
 
@@ -376,9 +396,12 @@
       'file-down': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>',
       'trending-up': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
       'trending-down': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>',
-      scale: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/></svg>',
       banknote: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg>',
       landmark: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>',
+      'piggy-bank': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>',
+      vault: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M12 9v-2"/><path d="M12 17v-2"/></svg>',
+      'credit-card': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>',
+      coins: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/></svg>',
       'scan-line': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" x2="17" y1="12" y2="12"/></svg>',
       camera: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
       image: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
@@ -393,8 +416,8 @@
       briefcase: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
     };
 
-    let appTitle = DEFAULT_APP_TITLE, transactions = [], users = [], userIcons = {}, categories = [], accounts = [], syncCfg = { url: '', pin: '', lastSync: '' };
-    let currentReceiptDataUrl = '', chartInstance = null, activePickerTarget = 'txAccount';
+    let appTitle = DEFAULT_APP_TITLE, transactions = [], users = [], userIcons = {}, accountIcons = {}, accountRoles = {}, categories = [], accounts = [], syncCfg = { url: '', pin: '', lastSync: '' };
+    let currentReceiptDataUrl = '', chartInstance = null, activePickerTarget = 'txAccount', selectedNewAccountIcon = 'landmark';
 
     function svgIcon(name, cls = 'w-4 h-4') {
       const raw = SVG_ICONS[name] || SVG_ICONS.user;
@@ -409,8 +432,9 @@
       document.getElementById('btnPdfIcon').innerHTML = svgIcon('file-down', 'w-4 h-4');
       document.getElementById('kpiIncomeIcon').innerHTML = svgIcon('trending-up', 'w-4 h-4');
       document.getElementById('kpiExpenseIcon').innerHTML = svgIcon('trending-down', 'w-4 h-4');
-      document.getElementById('kpiNetIcon').innerHTML = svgIcon('scale', 'w-4 h-4');
       document.getElementById('kpiBalanceIcon').innerHTML = svgIcon('banknote', 'w-4 h-4');
+      document.getElementById('kpiDailyIcon').innerHTML = svgIcon('wallet', 'w-4 h-4');
+      document.getElementById('kpiSavingsIcon').innerHTML = svgIcon('piggy-bank', 'w-4 h-4');
       document.getElementById('sectionBankIcon').innerHTML = svgIcon('landmark', 'w-4 h-4');
       document.getElementById('scanLabelIcon').innerHTML = svgIcon('scan-line', 'w-4 h-4');
       document.getElementById('btnCameraIcon').innerHTML = svgIcon('camera', 'w-4 h-4');
@@ -442,7 +466,7 @@
 
     function migrateLegacySyncCfg() {
       if (syncCfg.url) return;
-      for (const ver of ['rt_v8_cfg', 'rt_v7_cfg', 'rt_v6_cfg', 'rt_v5_cfg']) {
+      for (const ver of ['rt_v9_cfg', 'rt_v8_cfg', 'rt_v7_cfg', 'rt_v6_cfg']) {
         try {
           const oldCfg = JSON.parse(localStorage.getItem(ver) || '{}');
           if (oldCfg && oldCfg.url) { syncCfg = { ...syncCfg, ...oldCfg }; break; }
@@ -455,6 +479,8 @@
       try { transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.tx) || '[]'); } catch { transactions = []; }
       try { users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || 'null') || [...DEFAULT_USERS]; } catch { users = [...DEFAULT_USERS]; }
       try { userIcons = JSON.parse(localStorage.getItem(STORAGE_KEYS.icons) || '{}') || {}; } catch { userIcons = {}; }
+      try { accountIcons = JSON.parse(localStorage.getItem(STORAGE_KEYS.accIcons) || '{}') || {}; } catch { accountIcons = {}; }
+      try { accountRoles = JSON.parse(localStorage.getItem(STORAGE_KEYS.accRoles) || '{}') || {}; } catch { accountRoles = {}; }
       try { categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.cat) || 'null') || [...DEFAULT_CATEGORIES]; } catch { categories = [...DEFAULT_CATEGORIES]; }
       try { accounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.acc) || 'null') || [...DEFAULT_ACCOUNTS]; } catch { accounts = [...DEFAULT_ACCOUNTS]; }
       try { syncCfg = { ...syncCfg, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || '{}') }; } catch {}
@@ -468,6 +494,10 @@
 
       const fallbackIcons = ['user', 'user-check', 'sparkles'];
       users.forEach((u, i) => { if (!userIcons[u]) userIcons[u] = fallbackIcons[i % fallbackIcons.length]; });
+      accounts.forEach((a) => {
+        if (!accountIcons[a]) accountIcons[a] = a.toLowerCase() === 'tunai' ? 'banknote' : 'landmark';
+        if (!accountRoles[a]) accountRoles[a] = /tabungan|saving|deposito|vault|simpanan/i.test(a) ? 'savings' : 'daily';
+      });
       transactions = transactions.map((t) => ({ id: String(t.id), tanggal: normalizeDateYMD(t.tanggal), type: t.type || 'expense', user: String(t.user || users[0] || ''), rekening: String(t.rekening || ''), rekening_tujuan: String(t.rekening_tujuan || ''), kategori: String(t.kategori || ''), deskripsi: String(t.deskripsi || ''), nominal: Number(t.nominal || 0), struk: String(t.struk || '') }));
     }
 
@@ -477,6 +507,8 @@
         localStorage.setItem(STORAGE_KEYS.tx, JSON.stringify(transactions));
         localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
         localStorage.setItem(STORAGE_KEYS.icons, JSON.stringify(userIcons));
+        localStorage.setItem(STORAGE_KEYS.accIcons, JSON.stringify(accountIcons));
+        localStorage.setItem(STORAGE_KEYS.accRoles, JSON.stringify(accountRoles));
         localStorage.setItem(STORAGE_KEYS.cat, JSON.stringify(categories));
         localStorage.setItem(STORAGE_KEYS.acc, JSON.stringify(accounts));
         localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(syncCfg));
@@ -487,9 +519,7 @@
       const next = prompt('Masukkan judul aplikasi:', appTitle);
       if (!next || !next.trim()) return;
       appTitle = next.trim();
-      saveLocalState();
-      renderAll();
-      await syncMeta();
+      saveLocalState(); renderAll(); await syncMeta();
     }
 
     function getUserStyle(name) { return USER_STYLES[Math.max(0, users.indexOf(name)) % USER_STYLES.length]; }
@@ -501,8 +531,11 @@
     }
     function renderBankCircle(name, sizeClass = 'w-8 h-8 text-[10px]') {
       const m = getBankMeta(name);
-      const fb = `<span class="${sizeClass} rounded-full font-bold flex items-center justify-center shrink-0" style="background:${m.bg};color:${m.fg}">${escapeHtml(m.short)}</span>`;
-      if (!m.img) return fb;
+      const ic = accountIcons[name];
+      const fb = ic && SVG_ICONS[ic]
+        ? `<span class="${sizeClass} rounded-full font-bold flex items-center justify-center shrink-0" style="background:${m.bg};color:${m.fg}">${svgIcon(ic, 'w-3.5 h-3.5')}</span>`
+        : `<span class="${sizeClass} rounded-full font-bold flex items-center justify-center shrink-0" style="background:${m.bg};color:${m.fg}">${escapeHtml(m.short)}</span>`;
+      if (!m.img || (ic && ic !== 'landmark')) return fb;
       return `<span class="relative inline-flex ${sizeClass} shrink-0"><img src="${escapeHtml(m.img)}" alt="${escapeHtml(name)}" class="${sizeClass} rounded-full object-cover bg-white border border-slate-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="${sizeClass} rounded-full font-bold items-center justify-center hidden" style="background:${m.bg};color:${m.fg}">${escapeHtml(m.short)}</span></span>`;
     }
 
@@ -512,7 +545,12 @@
       const q = (document.getElementById('bankSearchInput').value || '').trim().toLowerCase();
       const filtered = accounts.filter((n) => n.toLowerCase().includes(q));
       document.getElementById('bankPickerList').innerHTML = filtered.length
-        ? filtered.map((n) => `<button type="button" onclick="selectBank('${escapeHtml(n)}')" class="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-slate-50">${renderBankCircle(n, 'w-9 h-9 text-[10px]')}<span class="text-sm font-medium text-slate-800">${escapeHtml(n)}</span></button>`).join('')
+        ? filtered.map((n) => {
+            const roleBadge = accountRoles[n] === 'savings'
+              ? '<span class="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Tabungan</span>'
+              : '<span class="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Harian</span>';
+            return `<button type="button" onclick="selectBank('${escapeHtml(n)}')" class="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-slate-50">${renderBankCircle(n, 'w-9 h-9 text-[10px]')}<span class="text-sm font-medium text-slate-800">${escapeHtml(n)}</span>${roleBadge}</button>`;
+          }).join('')
         : `<div class="p-6 text-center text-sm text-slate-400">Bank tidak ditemukan.</div>`;
     }
     async function selectBank(name) {
@@ -529,14 +567,9 @@
       document.getElementById('btnPickTargetContent').innerHTML = `${renderBankCircle(tgt, 'w-6 h-6 text-[8px]')}<span class="font-medium text-slate-800 truncate">${escapeHtml(tgt)}</span>`;
     }
 
-    function triggerReceiptPicker(mode) {
-      const el = document.getElementById(mode === 'camera' ? 'txReceiptCamera' : 'txReceiptGallery');
-      el.value = '';
-      el.click();
-    }
+    function triggerReceiptPicker(mode) { const el = document.getElementById(mode === 'camera' ? 'txReceiptCamera' : 'txReceiptGallery'); el.value = ''; el.click(); }
     async function handleReceiptFileChange(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       currentReceiptDataUrl = await scanReceiptImage(file);
       document.getElementById('receiptPreviewImg').src = currentReceiptDataUrl;
       document.getElementById('receiptPreviewWrap').classList.remove('hidden');
@@ -654,12 +687,26 @@
       const exp = filtered.filter((t) => (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0);
       document.getElementById('kpiIncome').textContent = formatRupiah(inc);
       document.getElementById('kpiExpense').textContent = formatRupiah(exp);
-      document.getElementById('kpiNet').textContent = formatRupiah(inc - exp);
       document.getElementById('kpiLastSync').textContent = syncCfg.lastSync ? `Sync: ${syncCfg.lastSync}` : 'Sync: -';
 
       const bal = computeAccountBalances();
-      document.getElementById('kpiTotalBalance').textContent = formatRupiah(Object.values(bal).reduce((s, v) => s + Number(v || 0), 0));
-      document.getElementById('accountBalanceGrid').innerHTML = Object.entries(bal).map(([acc, v]) => `<div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70 space-y-1.5"><div class="flex items-center gap-2">${renderBankCircle(acc, 'w-7 h-7 text-[8px]')}<p class="text-xs font-medium text-slate-700 truncate">${escapeHtml(acc)}</p></div><p class="text-sm font-bold ${v < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatRupiah(v)}</p></div>`).join('');
+      let dailySum = 0, savingsSum = 0;
+      Object.entries(bal).forEach(([acc, v]) => {
+        if (accountRoles[acc] === 'savings') savingsSum += Number(v || 0);
+        else dailySum += Number(v || 0);
+      });
+      document.getElementById('kpiTotalBalance').textContent = formatRupiah(dailySum + savingsSum);
+      document.getElementById('kpiDailyBalance').textContent = formatRupiah(dailySum);
+      document.getElementById('kpiSavingsBalance').textContent = formatRupiah(savingsSum);
+
+      document.getElementById('accountBalanceGrid').innerHTML = Object.entries(bal).map(([acc, v]) => {
+        const isSav = accountRoles[acc] === 'savings';
+        return `<div class="border ${isSav ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50/70'} rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center gap-2">${renderBankCircle(acc, 'w-7 h-7 text-[8px]')}<p class="text-xs font-medium text-slate-700 truncate">${escapeHtml(acc)}</p></div>
+          <p class="text-sm font-bold ${v < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatRupiah(v)}</p>
+          <span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded ${isSav ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isSav ? 'Tabungan' : 'Harian'}</span>
+        </div>`;
+      }).join('');
 
       document.getElementById('userPills').innerHTML = users.map((u) => { const st = getUserStyle(u); return `<button type="button" onclick="quickFilterUser('${escapeHtml(u)}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${st.pill}">${svgIcon(userIcons[u] || 'user', 'w-3.5 h-3.5')}${escapeHtml(u)}</button>`; }).join('');
       document.getElementById('userKpiGrid').innerHTML = users.map((u) => { const st = getUserStyle(u); const spent = filtered.filter((t) => t.user === u && (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0); return `<div class="bg-white border ${st.card} rounded-2xl p-4 shadow-sm flex items-center justify-between"><div><p class="text-xs font-semibold ${st.title}">${escapeHtml(u)}</p><p class="text-xl font-bold ${st.val} mt-1">${formatRupiah(spent)}</p></div><span class="w-9 h-9 rounded-2xl ${st.pill} border flex items-center justify-center">${svgIcon(userIcons[u] || 'user', 'w-4 h-4')}</span></div>`; }).join('');
@@ -706,25 +753,43 @@
       const type = document.getElementById('txType').value;
       const rekening = document.getElementById('txAccount').value;
       const rekening_tujuan = (type === 'transfer' || type === 'cash_withdrawal') ? document.getElementById('txTargetAccount').value : '';
-      if (type === 'transfer' && rekening === rekening_tujuan) {
-        return alert('Rekening asal dan rekening tujuan mutasi tidak boleh sama.');
-      }
+      if (type === 'transfer' && rekening === rekening_tujuan) return alert('Rekening asal dan rekening tujuan mutasi tidak boleh sama.');
       const kategori = type === 'transfer' ? 'Mutasi Rekening' : type === 'cash_withdrawal' ? 'Tarik Tunai' : document.getElementById('txCategory').value;
       const tx = { id: document.getElementById('txId').value || 'tx_' + Date.now(), tanggal: normalizeDateYMD(document.getElementById('txDate').value), type, user: document.getElementById('txUser').value, rekening, rekening_tujuan, kategori, deskripsi: document.getElementById('txDesc').value.trim(), nominal: Number(document.getElementById('txAmount').value || 0), struk: currentReceiptDataUrl || '' };
       const idx = transactions.findIndex((t) => String(t.id) === String(tx.id));
       if (idx !== -1) transactions[idx] = tx; else transactions.unshift(tx);
       saveLocalState(); resetForm(); renderAll();
-      await sendToSheet({ action: 'upsert', transaction: tx, appTitle, users, userIcons, kategori: categories, rekening: accounts });
+      await sendToSheet({ action: 'upsert', transaction: tx, appTitle, users, userIcons, accountIcons, accountRoles, kategori: categories, rekening: accounts });
     });
 
-    function openMasterModal() { renderMasterLists(); document.getElementById('masterModal').classList.remove('hidden'); }
+    function renderNewAccountIconPicker() {
+      document.getElementById('newAccountIconPicker').innerHTML = ACCOUNT_ICON_OPTIONS.map((ic) => `<button type="button" onclick="selectNewAccountIcon('${ic}')" title="${ic}" class="w-7 h-7 rounded-lg border flex items-center justify-center ${selectedNewAccountIcon === ic ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${svgIcon(ic, 'w-3.5 h-3.5')}</button>`).join('');
+    }
+    function selectNewAccountIcon(ic) { selectedNewAccountIcon = ic; renderNewAccountIconPicker(); }
+
+    function openMasterModal() { renderNewAccountIconPicker(); renderMasterLists(); document.getElementById('masterModal').classList.remove('hidden'); }
     function closeMasterModal() { document.getElementById('masterModal').classList.add('hidden'); }
     function renderMasterLists() {
       document.getElementById('userListModal').innerHTML = users.map((u, i) => `<li class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-sm font-medium truncate">${escapeHtml(u)}</span><div class="flex gap-2 shrink-0"><button type="button" onclick="renameUser(${i})" class="text-xs text-blue-600 hover:underline">Ubah</button><button type="button" onclick="removeUser(${i})" class="text-xs text-rose-600 hover:underline">Hapus</button></div></div><div class="flex flex-wrap gap-1">${USER_ICON_OPTIONS.map((ic) => `<button type="button" onclick="setUserIcon('${escapeHtml(u)}','${ic}')" class="w-7 h-7 rounded-lg border flex items-center justify-center ${userIcons[u] === ic ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${svgIcon(ic, 'w-3.5 h-3.5')}</button>`).join('')}</div></li>`).join('');
-      document.getElementById('accountListModal').innerHTML = accounts.map((a) => `<li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm"><span class="inline-flex items-center gap-2">${renderBankCircle(a, 'w-5 h-5 text-[7px]')}${escapeHtml(a)}</span><button type="button" onclick="removeAccount('${escapeHtml(a)}')" class="text-xs text-rose-600 hover:underline">Hapus</button></li>`).join('');
+      document.getElementById('accountListModal').innerHTML = accounts.map((a) => {
+        const curIc = accountIcons[a] || 'landmark';
+        const curRole = accountRoles[a] || 'daily';
+        return `<li class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 text-sm font-medium truncate">${renderBankCircle(a, 'w-5 h-5 text-[7px]')}${escapeHtml(a)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleAccountRole('${escapeHtml(a)}')" class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${curRole === 'savings' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">${curRole === 'savings' ? 'Tabungan' : 'Harian'}</button>
+              <button type="button" onclick="removeAccount('${escapeHtml(a)}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1">${ACCOUNT_ICON_OPTIONS.map((ic) => `<button type="button" onclick="setAccountIcon('${escapeHtml(a)}','${ic}')" class="w-6 h-6 rounded-md border flex items-center justify-center ${curIc === ic ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${svgIcon(ic, 'w-3 h-3')}</button>`).join('')}</div>
+        </li>`;
+      }).join('');
       document.getElementById('categoryListModal').innerHTML = categories.map((c) => `<li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm"><span>${escapeHtml(c)}</span><button type="button" onclick="removeCategory('${escapeHtml(c)}')" class="text-xs text-rose-600 hover:underline">Hapus</button></li>`).join('');
     }
     async function setUserIcon(u, ic) { userIcons[u] = ic; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function setAccountIcon(a, ic) { accountIcons[a] = ic; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
+    async function toggleAccountRole(a) { accountRoles[a] = accountRoles[a] === 'savings' ? 'daily' : 'savings'; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function addUserFromModal() { const v = document.getElementById('newUserInput').value.trim(); if (!v || users.some((u) => u.toLowerCase() === v.toLowerCase())) return; users.push(v); userIcons[v] = 'user'; document.getElementById('newUserInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function renameUser(i) { const oldN = users[i]; const next = prompt('Nama user baru:', oldN); if (!next?.trim() || next.trim() === oldN) return; const clean = next.trim(); users[i] = clean; userIcons[clean] = userIcons[oldN] || 'user'; transactions.forEach((t) => { if (t.user === oldN) t.user = clean; }); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function removeUser(i) { if (users.length <= 1) return alert('Minimal 1 user.'); users.splice(i, 1); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
@@ -732,7 +797,10 @@
       const input = document.getElementById('newAccountInput');
       const v = (input.value || '').trim();
       if (!v || accounts.some((a) => a.toLowerCase() === v.toLowerCase())) return;
-      accounts.push(v); input.value = '';
+      accounts.push(v);
+      accountIcons[v] = selectedNewAccountIcon || 'landmark';
+      accountRoles[v] = document.getElementById('newAccountRole').value || 'daily';
+      input.value = '';
       saveLocalState(); renderMasterLists(); renderAll();
       if (!document.getElementById('bankPickerModal').classList.contains('hidden')) renderBankPickerList();
       await syncMeta();
@@ -741,14 +809,14 @@
       accounts = accounts.filter((a) => a !== n);
       if (!accounts.length) accounts = ['Tunai'];
       if (document.getElementById('txAccount').value === n) document.getElementById('txAccount').value = accounts[0];
-      if (document.getElementById('txTargetAccount').value === n) document.getElementById('txTargetAccount').value = accounts.includes('Tunai') ? 'Tunai' : accounts[0];
+      if (document.getElementById('txTargetAccount').value === n) document.getElementById('txTargetAccount').value = accounts.find((a) => a !== accounts[0]) || accounts[0];
       saveLocalState(); renderMasterLists(); renderAll();
       if (!document.getElementById('bankPickerModal').classList.contains('hidden')) renderBankPickerList();
       await syncMeta();
     }
     async function addCategoryFromModal() { const v = document.getElementById('newCategoryInput').value.trim(); if (!v || categories.some((c) => c.toLowerCase() === v.toLowerCase())) return; categories.push(v); document.getElementById('newCategoryInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function removeCategory(n) { categories = categories.filter((c) => c !== n); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
-    async function syncMeta() { await sendToSheet({ action: 'sync_all', transactions: [], appTitle, users, userIcons, kategori: categories, rekening: accounts }); }
+    async function syncMeta() { await sendToSheet({ action: 'sync_all', transactions: [], appTitle, users, userIcons, accountIcons, accountRoles, kategori: categories, rekening: accounts }); }
 
     function setSyncStatus(st, txt) { document.getElementById('syncStatusText').textContent = txt; document.getElementById('syncDot').className = 'w-2 h-2 rounded-full ' + (st === 'ok' ? 'bg-emerald-500' : st === 'busy' ? 'bg-amber-500 animate-pulse' : st === 'err' ? 'bg-rose-500' : 'bg-slate-400'); }
     function openSyncModal() { document.getElementById('syncUrlInput').value = syncCfg.url || ''; document.getElementById('syncPinInput').value = syncCfg.pin || ''; document.getElementById('syncModal').classList.remove('hidden'); }
@@ -766,6 +834,8 @@
       if (payload.appTitle) appTitle = String(payload.appTitle);
       if (payload.hasUsers && Array.isArray(payload.users) && payload.users.length) users = normalizeList(payload.users);
       if (payload.userIcons && typeof payload.userIcons === 'object') userIcons = { ...userIcons, ...payload.userIcons };
+      if (payload.accountIcons && typeof payload.accountIcons === 'object') accountIcons = { ...accountIcons, ...payload.accountIcons };
+      if (payload.accountRoles && typeof payload.accountRoles === 'object') accountRoles = { ...accountRoles, ...payload.accountRoles };
       if (payload.hasKategori && Array.isArray(payload.kategori)) categories = normalizeList(payload.kategori);
       if (payload.hasRekening && Array.isArray(payload.rekening)) {
         const cleaned = normalizeList(payload.rekening);
@@ -801,16 +871,16 @@
 
     async function pushAllToSheet() { if (!syncCfg.url) return alert('Isi Web App URL dulu.'); for (const tx of transactions) await sendToSheet({ action: 'upsert', transaction: tx }); await syncMeta(); alert('Selesai mengirim semua data ke Sheet.'); }
 
-    function typeLabel(tp) {
-      return tp === 'income' ? 'Income' : tp === 'transfer' ? 'Mutasi' : tp === 'cash_withdrawal' ? 'Ambil Cash' : 'Expense';
-    }
+    function typeLabel(tp) { return tp === 'income' ? 'Income' : tp === 'transfer' ? 'Mutasi' : tp === 'cash_withdrawal' ? 'Ambil Cash' : 'Expense'; }
 
     function exportPDF() {
       const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape' }), filtered = getFilteredTransactions(), bal = computeAccountBalances();
       const inc = filtered.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.nominal || 0), 0);
       const exp = filtered.filter((t) => (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0);
+      let dailySum = 0, savingsSum = 0;
+      Object.entries(bal).forEach(([acc, v]) => { if (accountRoles[acc] === 'savings') savingsSum += Number(v || 0); else dailySum += Number(v || 0); });
       doc.setFontSize(15); doc.text(`Laporan ${appTitle || DEFAULT_APP_TITLE}`, 14, 15);
-      doc.setFontSize(9.5); doc.text(`Pemasukan: ${formatRupiah(inc)} | Pengeluaran: ${formatRupiah(exp)} | Selisih: ${formatRupiah(inc - exp)}`, 14, 22);
+      doc.setFontSize(9.5); doc.text(`Pemasukan: ${formatRupiah(inc)} | Pengeluaran: ${formatRupiah(exp)} | Harian: ${formatRupiah(dailySum)} | Tabungan: ${formatRupiah(savingsSum)}`, 14, 22);
       doc.setFontSize(8.5); doc.text(`Sisa Saldo — ${Object.entries(bal).map(([k, v]) => `${k}: ${formatRupiah(v)}`).join(' • ')}`, 14, 28, { maxWidth: 270 });
       doc.autoTable({ startY: 34, head: [['Tanggal', 'Jenis', 'User', 'Rekening', 'Kategori', 'Deskripsi', 'Nominal']], body: filtered.map((t) => [normalizeDateYMD(t.tanggal), typeLabel(t.type), t.user, (t.type === 'transfer' || t.type === 'cash_withdrawal') ? `${t.rekening} -> ${t.rekening_tujuan || 'Tunai'}` : t.rekening, t.type === 'transfer' ? 'Mutasi Rekening' : t.type === 'cash_withdrawal' ? 'Tarik Tunai' : t.kategori, t.deskripsi, formatRupiah(t.nominal)]) });
       const receipts = filtered.filter((t) => t.struk?.startsWith('data:image/'));
