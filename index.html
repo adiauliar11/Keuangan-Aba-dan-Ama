@@ -94,7 +94,7 @@
           <span id="sectionBankIcon" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center"></span>
           <div>
             <h2 class="text-base font-bold text-slate-900">Sisa Saldo per Rekening</h2>
-            <p class="text-xs text-slate-500">Dihitung otomatis dari Pemasukan, Pengeluaran, dan Ambil Cash.</p>
+            <p class="text-xs text-slate-500">Dihitung otomatis dari Pemasukan, Pengeluaran, Mutasi, dan Ambil Cash.</p>
           </div>
         </div>
         <button onclick="openMasterModal()" class="text-xs font-medium text-blue-600 hover:underline">+ Tambah / Atur Rekening</button>
@@ -115,10 +115,11 @@
         <input type="hidden" id="txAccount" value="BCA" />
         <input type="hidden" id="txTargetAccount" value="Tunai" />
 
-        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
-          <button type="button" id="tabExpense" onclick="setTxType('expense')" class="py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-700 shadow-sm">Pengeluaran</button>
-          <button type="button" id="tabIncome" onclick="setTxType('income')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600">Pemasukan</button>
-          <button type="button" id="tabCash" onclick="setTxType('cash_withdrawal')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600">Ambil Cash</button>
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="tabExpense" onclick="setTxType('expense')" class="py-1.5 rounded-lg text-[11px] font-semibold bg-white text-rose-700 shadow-sm">Pengeluaran</button>
+          <button type="button" id="tabIncome" onclick="setTxType('income')" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600">Pemasukan</button>
+          <button type="button" id="tabTransfer" onclick="setTxType('transfer')" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600">Mutasi</button>
+          <button type="button" id="tabCash" onclick="setTxType('cash_withdrawal')" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600">Ambil Cash</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -147,7 +148,7 @@
           </div>
 
           <div id="wrapTargetAccount" class="hidden">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Masuk ke (Cash)</label>
+            <label id="labelTargetAccount" class="block text-xs font-medium text-slate-600 mb-1">Rekening Tujuan</label>
             <button type="button" onclick="openBankPicker('txTargetAccount')" class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">
               <span id="btnPickTargetContent" class="flex items-center gap-2 truncate"></span>
               <span class="text-slate-400 text-xs">&#9662;</span>
@@ -157,7 +158,7 @@
 
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Deskripsi</label>
-          <input type="text" id="txDesc" required placeholder="Contoh: Belanja dapur / Gaji / Tarik ATM" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="txDesc" required placeholder="Contoh: Top up GoPay / Belanja dapur / Tarik ATM" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
         <div>
@@ -214,7 +215,16 @@
     <section class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div><label class="block text-xs font-medium text-slate-500 mb-1">Periode</label><input type="month" id="filterMonth" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-medium text-slate-500 mb-1">Jenis</label><select id="filterType" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"><option value="ALL">Semua</option><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option><option value="cash_withdrawal">Ambil Cash</option></select></div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Jenis</label>
+          <select id="filterType" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="ALL">Semua</option>
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+            <option value="transfer">Mutasi</option>
+            <option value="cash_withdrawal">Ambil Cash</option>
+          </select>
+        </div>
         <div><label class="block text-xs font-medium text-slate-500 mb-1">User</label><select id="filterUser" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select></div>
         <div><label class="block text-xs font-medium text-slate-500 mb-1">Rekening</label><select id="filterAccount" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select></div>
         <div><label class="block text-xs font-medium text-slate-500 mb-1">Kategori</label><select id="filterCategory" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select></div>
@@ -331,7 +341,7 @@
 
   <script>
     const DEFAULT_APP_TITLE = 'Monitoring Keuangan';
-    const STORAGE_KEYS = { tx: 'rt_v8_tx', title: 'rt_v8_title', users: 'rt_v8_users', icons: 'rt_v8_icons', cat: 'rt_v8_cat', acc: 'rt_v8_acc', cfg: 'rt_v8_cfg' };
+    const STORAGE_KEYS = { tx: 'rt_v9_tx', title: 'rt_v9_title', users: 'rt_v9_users', icons: 'rt_v9_icons', cat: 'rt_v9_cat', acc: 'rt_v9_acc', cfg: 'rt_v9_cfg' };
     const DEFAULT_USERS = ['Nurul Ainul', 'Adi Aulia', 'Aruna Mazaya'];
     const USER_ICON_OPTIONS = ['user', 'user-check', 'sparkles', 'smile', 'heart', 'crown', 'shield', 'briefcase'];
     const DEFAULT_CATEGORIES = ['Belanja Harian / Dapur', 'Tagihan & Utilitas', 'Transportasi & BBM', 'Makan di Luar', 'Kesehatan', 'Pendidikan & Anak', 'Gaji / Bonus', 'Lainnya'];
@@ -432,7 +442,7 @@
 
     function migrateLegacySyncCfg() {
       if (syncCfg.url) return;
-      for (const ver of ['rt_v7_cfg', 'rt_v6_cfg', 'rt_v5_cfg', 'rt_v4_cfg']) {
+      for (const ver of ['rt_v8_cfg', 'rt_v7_cfg', 'rt_v6_cfg', 'rt_v5_cfg']) {
         try {
           const oldCfg = JSON.parse(localStorage.getItem(ver) || '{}');
           if (oldCfg && oldCfg.url) { syncCfg = { ...syncCfg, ...oldCfg }; break; }
@@ -512,7 +522,7 @@
     }
     function syncPickerButtons() {
       const acc = accounts.includes(document.getElementById('txAccount').value) ? document.getElementById('txAccount').value : (accounts[0] || 'Tunai');
-      const tgt = accounts.includes(document.getElementById('txTargetAccount').value) ? document.getElementById('txTargetAccount').value : (accounts.includes('Tunai') ? 'Tunai' : (accounts[0] || 'Tunai'));
+      const tgt = accounts.includes(document.getElementById('txTargetAccount').value) ? document.getElementById('txTargetAccount').value : (accounts.find((a) => a !== acc) || accounts[0] || 'Tunai');
       document.getElementById('txAccount').value = acc;
       document.getElementById('txTargetAccount').value = tgt;
       document.getElementById('btnPickAccountContent').innerHTML = `${renderBankCircle(acc, 'w-6 h-6 text-[8px]')}<span class="font-medium text-slate-800 truncate">${escapeHtml(acc)}</span>`;
@@ -568,10 +578,30 @@
 
     function setTxType(type) {
       document.getElementById('txType').value = type;
-      ['tabExpense', 'tabIncome', 'tabCash'].forEach((id) => (document.getElementById(id).className = 'py-1.5 rounded-lg text-xs font-semibold text-slate-600'));
-      if (type === 'expense') { document.getElementById('tabExpense').className = 'py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-700 shadow-sm'; document.getElementById('labelAccount').textContent = 'Rekening Sumber'; document.getElementById('wrapCategory').classList.remove('hidden'); document.getElementById('wrapTargetAccount').classList.add('hidden'); }
-      else if (type === 'income') { document.getElementById('tabIncome').className = 'py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm'; document.getElementById('labelAccount').textContent = 'Rekening Tujuan'; document.getElementById('wrapCategory').classList.remove('hidden'); document.getElementById('wrapTargetAccount').classList.add('hidden'); }
-      else { document.getElementById('tabCash').className = 'py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-700 shadow-sm'; document.getElementById('labelAccount').textContent = 'Tarik dari Rekening'; document.getElementById('wrapCategory').classList.add('hidden'); document.getElementById('wrapTargetAccount').classList.remove('hidden'); }
+      ['tabExpense', 'tabIncome', 'tabTransfer', 'tabCash'].forEach((id) => (document.getElementById(id).className = 'py-1.5 rounded-lg text-[11px] font-semibold text-slate-600'));
+      if (type === 'expense') {
+        document.getElementById('tabExpense').className = 'py-1.5 rounded-lg text-[11px] font-semibold bg-white text-rose-700 shadow-sm';
+        document.getElementById('labelAccount').textContent = 'Rekening Sumber';
+        document.getElementById('wrapCategory').classList.remove('hidden');
+        document.getElementById('wrapTargetAccount').classList.add('hidden');
+      } else if (type === 'income') {
+        document.getElementById('tabIncome').className = 'py-1.5 rounded-lg text-[11px] font-semibold bg-white text-emerald-700 shadow-sm';
+        document.getElementById('labelAccount').textContent = 'Rekening Tujuan';
+        document.getElementById('wrapCategory').classList.remove('hidden');
+        document.getElementById('wrapTargetAccount').classList.add('hidden');
+      } else if (type === 'transfer') {
+        document.getElementById('tabTransfer').className = 'py-1.5 rounded-lg text-[11px] font-semibold bg-white text-indigo-700 shadow-sm';
+        document.getElementById('labelAccount').textContent = 'Rekening Asal';
+        document.getElementById('labelTargetAccount').textContent = 'Rekening Tujuan';
+        document.getElementById('wrapCategory').classList.add('hidden');
+        document.getElementById('wrapTargetAccount').classList.remove('hidden');
+      } else {
+        document.getElementById('tabCash').className = 'py-1.5 rounded-lg text-[11px] font-semibold bg-white text-blue-700 shadow-sm';
+        document.getElementById('labelAccount').textContent = 'Tarik dari Rekening';
+        document.getElementById('labelTargetAccount').textContent = 'Masuk ke (Cash)';
+        document.getElementById('wrapCategory').classList.add('hidden');
+        document.getElementById('wrapTargetAccount').classList.remove('hidden');
+      }
     }
 
     function populateSelects() {
@@ -583,7 +613,7 @@
       if (curFU === 'ALL' || fU.innerHTML.includes(`value="${escapeHtml(curFU)}"`)) fU.value = curFU;
 
       const fA = document.getElementById('filterAccount'), curFA = fA.value;
-      fA.innerHTML = `<option value="ALL">Semua Rekening</option>` + Array.from(new Set([...accounts, ...transactions.map((t) => t.rekening).filter(Boolean)])).map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      fA.innerHTML = `<option value="ALL">Semua Rekening</option>` + Array.from(new Set([...accounts, ...transactions.map((t) => t.rekening).filter(Boolean), ...transactions.map((t) => t.rekening_tujuan).filter(Boolean)])).map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
       if (curFA === 'ALL' || fA.innerHTML.includes(`value="${escapeHtml(curFA)}"`)) fA.value = curFA;
 
       const txC = document.getElementById('txCategory'), fC = document.getElementById('filterCategory');
@@ -599,8 +629,11 @@
       transactions.forEach((t) => {
         const nom = Number(t.nominal || 0);
         if (t.type === 'income') bal[t.rekening] = (bal[t.rekening] || 0) + nom;
-        else if (t.type === 'cash_withdrawal') { bal[t.rekening] = (bal[t.rekening] || 0) - nom; const tgt = t.rekening_tujuan || 'Tunai'; bal[tgt] = (bal[tgt] || 0) + nom; }
-        else bal[t.rekening] = (bal[t.rekening] || 0) - nom;
+        else if (t.type === 'transfer' || t.type === 'cash_withdrawal') {
+          bal[t.rekening] = (bal[t.rekening] || 0) - nom;
+          const tgt = t.rekening_tujuan || 'Tunai';
+          bal[tgt] = (bal[tgt] || 0) + nom;
+        } else bal[t.rekening] = (bal[t.rekening] || 0) - nom;
       });
       return bal;
     }
@@ -608,7 +641,7 @@
     function quickFilterUser(u) { const el = document.getElementById('filterUser'); el.value = el.value === u ? 'ALL' : u; renderAll(); }
     function getFilteredTransactions() {
       const m = document.getElementById('filterMonth').value, tp = document.getElementById('filterType').value, u = document.getElementById('filterUser').value, a = document.getElementById('filterAccount').value, c = document.getElementById('filterCategory').value, q = document.getElementById('filterSearch').value.trim().toLowerCase();
-      return transactions.filter((t) => (!m || normalizeDateYMD(t.tanggal).startsWith(m)) && (tp === 'ALL' || (t.type || 'expense') === tp) && (u === 'ALL' || t.user === u) && (a === 'ALL' || t.rekening === a || t.rekening_tujuan === a) && (c === 'ALL' || t.kategori === c) && (!q || `${t.deskripsi} ${t.kategori} ${t.rekening} ${t.user}`.toLowerCase().includes(q))).sort((x, y) => normalizeDateYMD(y.tanggal).localeCompare(normalizeDateYMD(x.tanggal)));
+      return transactions.filter((t) => (!m || normalizeDateYMD(t.tanggal).startsWith(m)) && (tp === 'ALL' || (t.type || 'expense') === tp) && (u === 'ALL' || t.user === u) && (a === 'ALL' || t.rekening === a || t.rekening_tujuan === a) && (c === 'ALL' || t.kategori === c) && (!q || `${t.deskripsi} ${t.kategori} ${t.rekening} ${t.rekening_tujuan} ${t.user}`.toLowerCase().includes(q))).sort((x, y) => normalizeDateYMD(y.tanggal).localeCompare(normalizeDateYMD(x.tanggal)));
     }
 
     function renderAll() {
@@ -635,10 +668,18 @@
       document.getElementById('tableInfo').textContent = `Menampilkan ${filtered.length} dari ${transactions.length} transaksi`;
       tbody.innerHTML = !filtered.length ? `<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada transaksi sesuai filter.</td></tr>` : filtered.map((t) => {
         const tp = t.type || 'expense';
-        const badge = tp === 'income' ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Income</span>' : tp === 'cash_withdrawal' ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Ambil Cash</span>' : '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">Expense</span>';
-        const rek = tp === 'cash_withdrawal' ? `${escapeHtml(t.rekening)} → ${escapeHtml(t.rekening_tujuan || 'Tunai')}` : escapeHtml(t.rekening);
+        const badge = tp === 'income'
+          ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Income</span>'
+          : tp === 'transfer'
+            ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Mutasi</span>'
+            : tp === 'cash_withdrawal'
+              ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Ambil Cash</span>'
+              : '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">Expense</span>';
+        const rek = (tp === 'transfer' || tp === 'cash_withdrawal') ? `${escapeHtml(t.rekening)} → ${escapeHtml(t.rekening_tujuan || 'Tunai')}` : escapeHtml(t.rekening);
+        const kat = tp === 'transfer' ? 'Mutasi Rekening' : tp === 'cash_withdrawal' ? 'Tarik Tunai' : t.kategori;
+        const nomCls = tp === 'income' ? 'text-emerald-700' : tp === 'transfer' ? 'text-indigo-700' : tp === 'cash_withdrawal' ? 'text-blue-700' : 'text-rose-700';
         const struk = t.struk ? `<button onclick="viewReceipt('${escapeHtml(t.id)}')" class="text-xs text-blue-600 hover:underline">Lihat</button>` : '<span class="text-xs text-slate-300">-</span>';
-        return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(normalizeDateYMD(t.tanggal))}</td><td class="py-2.5 px-3 whitespace-nowrap">${badge}</td><td class="py-2.5 px-3 whitespace-nowrap font-medium">${escapeHtml(t.user)}</td><td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5">${renderBankCircle(t.rekening, 'w-5 h-5 text-[7px]')}${rek}</span></td><td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(tp === 'cash_withdrawal' ? 'Tarik Tunai' : t.kategori)}</td><td class="py-2.5 px-3">${escapeHtml(t.deskripsi)}</td><td class="py-2.5 px-3 text-center">${struk}</td><td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap ${tp === 'income' ? 'text-emerald-700' : tp === 'expense' ? 'text-rose-700' : 'text-blue-700'}">${formatRupiah(t.nominal)}</td><td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2"><button onclick="editTx('${escapeHtml(t.id)}')" class="text-xs text-blue-600 hover:underline">Edit</button><button onclick="deleteTx('${escapeHtml(t.id)}')" class="text-xs text-rose-600 hover:underline">Hapus</button></td></tr>`;
+        return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(normalizeDateYMD(t.tanggal))}</td><td class="py-2.5 px-3 whitespace-nowrap">${badge}</td><td class="py-2.5 px-3 whitespace-nowrap font-medium">${escapeHtml(t.user)}</td><td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5">${renderBankCircle(t.rekening, 'w-5 h-5 text-[7px]')}${rek}</span></td><td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(kat)}</td><td class="py-2.5 px-3">${escapeHtml(t.deskripsi)}</td><td class="py-2.5 px-3 text-center">${struk}</td><td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap ${nomCls}">${formatRupiah(t.nominal)}</td><td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2"><button onclick="editTx('${escapeHtml(t.id)}')" class="text-xs text-blue-600 hover:underline">Edit</button><button onclick="deleteTx('${escapeHtml(t.id)}')" class="text-xs text-rose-600 hover:underline">Hapus</button></td></tr>`;
       }).join('');
 
       syncPickerButtons();
@@ -656,14 +697,20 @@
 
     function viewReceipt(id) { const tx = transactions.find((t) => String(t.id) === String(id)); if (!tx?.struk) return; document.getElementById('receiptModalImg').src = tx.struk; document.getElementById('receiptModal').classList.remove('hidden'); }
     function clearFilters() { ['filterMonth', 'filterSearch'].forEach((id) => (document.getElementById(id).value = '')); ['filterType', 'filterUser', 'filterAccount', 'filterCategory'].forEach((id) => (document.getElementById(id).value = 'ALL')); renderAll(); }
-    function resetForm() { document.getElementById('txId').value = ''; document.getElementById('txDate').value = normalizeDateYMD(new Date().toISOString()); document.getElementById('txAccount').value = accounts[0] || 'Tunai'; document.getElementById('txTargetAccount').value = accounts.includes('Tunai') ? 'Tunai' : (accounts[0] || 'Tunai'); document.getElementById('txDesc').value = ''; document.getElementById('txAmount').value = ''; clearReceipt(); setTxType('expense'); document.getElementById('formTitle').textContent = 'Input Transaksi'; document.getElementById('btnCancelEdit').classList.add('hidden'); syncPickerButtons(); }
+    function resetForm() { document.getElementById('txId').value = ''; document.getElementById('txDate').value = normalizeDateYMD(new Date().toISOString()); document.getElementById('txAccount').value = accounts[0] || 'Tunai'; document.getElementById('txTargetAccount').value = accounts.find((a) => a !== (accounts[0] || 'Tunai')) || (accounts[0] || 'Tunai'); document.getElementById('txDesc').value = ''; document.getElementById('txAmount').value = ''; clearReceipt(); setTxType('expense'); document.getElementById('formTitle').textContent = 'Input Transaksi'; document.getElementById('btnCancelEdit').classList.add('hidden'); syncPickerButtons(); }
     function editTx(id) { const tx = transactions.find((t) => String(t.id) === String(id)); if (!tx) return; document.getElementById('txId').value = tx.id; document.getElementById('txDate').value = normalizeDateYMD(tx.tanggal); setTxType(tx.type || 'expense'); document.getElementById('txUser').value = tx.user; document.getElementById('txAccount').value = tx.rekening; if (tx.rekening_tujuan) document.getElementById('txTargetAccount').value = tx.rekening_tujuan; document.getElementById('txCategory').value = tx.kategori; document.getElementById('txDesc').value = tx.deskripsi; document.getElementById('txAmount').value = tx.nominal; if (tx.struk) { currentReceiptDataUrl = tx.struk; document.getElementById('receiptPreviewImg').src = tx.struk; document.getElementById('receiptPreviewWrap').classList.remove('hidden'); document.getElementById('btnClearReceipt').classList.remove('hidden'); } else clearReceipt(); syncPickerButtons(); document.getElementById('formTitle').textContent = 'Edit Transaksi'; document.getElementById('btnCancelEdit').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     async function deleteTx(id) { if (!confirm('Hapus transaksi ini?')) return; transactions = transactions.filter((t) => String(t.id) !== String(id)); saveLocalState(); renderAll(); await sendToSheet({ action: 'delete', id: String(id) }); }
 
     document.getElementById('txForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const type = document.getElementById('txType').value;
-      const tx = { id: document.getElementById('txId').value || 'tx_' + Date.now(), tanggal: normalizeDateYMD(document.getElementById('txDate').value), type, user: document.getElementById('txUser').value, rekening: document.getElementById('txAccount').value, rekening_tujuan: type === 'cash_withdrawal' ? document.getElementById('txTargetAccount').value : '', kategori: type === 'cash_withdrawal' ? 'Tarik Tunai' : document.getElementById('txCategory').value, deskripsi: document.getElementById('txDesc').value.trim(), nominal: Number(document.getElementById('txAmount').value || 0), struk: currentReceiptDataUrl || '' };
+      const rekening = document.getElementById('txAccount').value;
+      const rekening_tujuan = (type === 'transfer' || type === 'cash_withdrawal') ? document.getElementById('txTargetAccount').value : '';
+      if (type === 'transfer' && rekening === rekening_tujuan) {
+        return alert('Rekening asal dan rekening tujuan mutasi tidak boleh sama.');
+      }
+      const kategori = type === 'transfer' ? 'Mutasi Rekening' : type === 'cash_withdrawal' ? 'Tarik Tunai' : document.getElementById('txCategory').value;
+      const tx = { id: document.getElementById('txId').value || 'tx_' + Date.now(), tanggal: normalizeDateYMD(document.getElementById('txDate').value), type, user: document.getElementById('txUser').value, rekening, rekening_tujuan, kategori, deskripsi: document.getElementById('txDesc').value.trim(), nominal: Number(document.getElementById('txAmount').value || 0), struk: currentReceiptDataUrl || '' };
       const idx = transactions.findIndex((t) => String(t.id) === String(tx.id));
       if (idx !== -1) transactions[idx] = tx; else transactions.unshift(tx);
       saveLocalState(); resetForm(); renderAll();
@@ -754,6 +801,10 @@
 
     async function pushAllToSheet() { if (!syncCfg.url) return alert('Isi Web App URL dulu.'); for (const tx of transactions) await sendToSheet({ action: 'upsert', transaction: tx }); await syncMeta(); alert('Selesai mengirim semua data ke Sheet.'); }
 
+    function typeLabel(tp) {
+      return tp === 'income' ? 'Income' : tp === 'transfer' ? 'Mutasi' : tp === 'cash_withdrawal' ? 'Ambil Cash' : 'Expense';
+    }
+
     function exportPDF() {
       const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape' }), filtered = getFilteredTransactions(), bal = computeAccountBalances();
       const inc = filtered.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.nominal || 0), 0);
@@ -761,7 +812,7 @@
       doc.setFontSize(15); doc.text(`Laporan ${appTitle || DEFAULT_APP_TITLE}`, 14, 15);
       doc.setFontSize(9.5); doc.text(`Pemasukan: ${formatRupiah(inc)} | Pengeluaran: ${formatRupiah(exp)} | Selisih: ${formatRupiah(inc - exp)}`, 14, 22);
       doc.setFontSize(8.5); doc.text(`Sisa Saldo — ${Object.entries(bal).map(([k, v]) => `${k}: ${formatRupiah(v)}`).join(' • ')}`, 14, 28, { maxWidth: 270 });
-      doc.autoTable({ startY: 34, head: [['Tanggal', 'Jenis', 'User', 'Rekening', 'Kategori', 'Deskripsi', 'Nominal']], body: filtered.map((t) => [normalizeDateYMD(t.tanggal), t.type === 'income' ? 'Income' : t.type === 'cash_withdrawal' ? 'Ambil Cash' : 'Expense', t.user, t.type === 'cash_withdrawal' ? `${t.rekening} -> ${t.rekening_tujuan || 'Tunai'}` : t.rekening, t.type === 'cash_withdrawal' ? 'Tarik Tunai' : t.kategori, t.deskripsi, formatRupiah(t.nominal)]) });
+      doc.autoTable({ startY: 34, head: [['Tanggal', 'Jenis', 'User', 'Rekening', 'Kategori', 'Deskripsi', 'Nominal']], body: filtered.map((t) => [normalizeDateYMD(t.tanggal), typeLabel(t.type), t.user, (t.type === 'transfer' || t.type === 'cash_withdrawal') ? `${t.rekening} -> ${t.rekening_tujuan || 'Tunai'}` : t.rekening, t.type === 'transfer' ? 'Mutasi Rekening' : t.type === 'cash_withdrawal' ? 'Tarik Tunai' : t.kategori, t.deskripsi, formatRupiah(t.nominal)]) });
       const receipts = filtered.filter((t) => t.struk?.startsWith('data:image/'));
       if (receipts.length) {
         doc.addPage(); doc.setFontSize(14); doc.text('Lampiran Struk (Versi Scan)', 14, 15);
