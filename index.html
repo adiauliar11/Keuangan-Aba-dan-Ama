@@ -11,7 +11,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
   <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Header -->
     <header class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -27,19 +26,12 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="syncStatusText">Mode Lokal (Belum Sync)</span>
         </div>
-        <button id="btnSync" onclick="syncFromSheet(true)" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition">
-          Sync / Refresh
-        </button>
-        <button onclick="openSyncModal()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
-          Pengaturan Sync
-        </button>
-        <button onclick="exportPDF()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition">
-          Export PDF
-        </button>
+        <button onclick="syncFromSheet(true)" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800">Sync / Refresh</button>
+        <button onclick="openSyncModal()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">Pengaturan Sync</button>
+        <button onclick="exportPDF()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700">Export PDF</button>
       </div>
     </header>
 
-    <!-- Ringkasan -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-medium text-slate-500">Total Pengeluaran (Filter)</p>
@@ -63,64 +55,53 @@
       </div>
     </section>
 
-    <!-- Form & Filter -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Form Input -->
       <form id="txForm" class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <h2 id="formTitle" class="text-base font-bold text-slate-900">Tambah Pengeluaran</h2>
           <button type="button" id="btnCancelEdit" onclick="resetForm()" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800">Batal Edit</button>
         </div>
-
         <input type="hidden" id="txId" />
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
-            <input type="date" id="txDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <input type="date" id="txDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">User</label>
-            <select id="txUser" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <select id="txUser" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
               <option value="Aba">Aba</option>
               <option value="Ama">Ama</option>
             </select>
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-medium text-slate-600">Rekening Sumber</label>
               <button type="button" onclick="addCustomAccount()" class="text-xs font-medium text-blue-600 hover:underline">+ Rekening</button>
             </div>
-            <select id="txAccount" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"></select>
+            <select id="txAccount" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-medium text-slate-600">Kategori</label>
               <button type="button" onclick="addCustomCategory()" class="text-xs font-medium text-blue-600 hover:underline">+ Kategori</button>
             </div>
-            <select id="txCategory" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"></select>
+            <select id="txCategory" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Deskripsi</label>
-          <input type="text" id="txDesc" required placeholder="Contoh: Belanja bulanan / Makan malam" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <input type="text" id="txDesc" required placeholder="Contoh: Belanja bulanan / Makan malam" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
-
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
-          <input type="number" id="txAmount" required min="1" step="1" placeholder="50000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <input type="number" id="txAmount" required min="1" step="1" placeholder="50000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
-
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
-          Simpan Pengeluaran
-        </button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">Simpan Pengeluaran</button>
       </form>
 
-      <!-- Grafik -->
       <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-base font-bold text-slate-900">Ringkasan per Kategori</h2>
@@ -128,14 +109,11 @@
         </div>
         <div class="relative flex-1 min-h-[260px]">
           <canvas id="categoryChart"></canvas>
-          <div id="chartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">
-            Belum ada data untuk ditampilkan pada filter ini.
-          </div>
+          <div id="chartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">Belum ada data untuk ditampilkan pada filter ini.</div>
         </div>
       </div>
     </section>
 
-    <!-- Filter & Tabel -->
     <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div>
@@ -192,21 +170,19 @@
     </section>
   </div>
 
-  <!-- Modal Pengaturan Sync -->
-  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl">
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-slate-900">Pengaturan Sync Google Sheets</h3>
-        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
       </div>
-
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Web App URL (/exec)</label>
           <input type="url" id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">PIN Bersama (Opsional, harus sama di HP Aba & Ama)</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">PIN Bersama (Opsional)</label>
           <input type="text" id="syncPinInput" placeholder="Contoh: 1234" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div class="flex flex-wrap gap-2">
@@ -214,257 +190,41 @@
           <button onclick="pushAllToSheet()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">Kirim Semua Cache Lokal ke Sheet</button>
         </div>
       </div>
-
-      <div class="border-t border-slate-200 pt-4 space-y-2">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-semibold text-slate-700">Kode Apps Script (Code.gs) — Sudah Fix Tanggal & Merge</p>
-          <button onclick="copyCodeGs()" class="text-xs font-medium text-blue-600 hover:underline">Salin Code.gs</button>
-        </div>
-        <pre id="codeGsBox" class="bg-slate-900 text-slate-100 text-xs p-3 rounded-xl overflow-x-auto max-h-56"></pre>
-      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      tx: 'aba_ama_tx_v2',
-      cat: 'aba_ama_cat_v2',
-      acc: 'aba_ama_acc_v2',
-      cfg: 'aba_ama_sync_cfg_v2'
-    };
-
-    const DEFAULT_CATEGORIES = [
-      'Belanja Harian / Dapur',
-      'Tagihan & Utilitas',
-      'Transportasi & BBM',
-      'Makan di Luar',
-      'Kesehatan',
-      'Pendidikan & Anak',
-      'Lainnya'
-    ];
-
+    const STORAGE_KEYS = { tx: 'aba_ama_tx_v3', cat: 'aba_ama_cat_v3', acc: 'aba_ama_acc_v3', cfg: 'aba_ama_cfg_v3' };
+    const DEFAULT_CATEGORIES = ['Belanja Harian / Dapur', 'Tagihan & Utilitas', 'Transportasi & BBM', 'Makan di Luar', 'Kesehatan', 'Pendidikan & Anak', 'Lainnya'];
     const DEFAULT_ACCOUNTS = ['BCA', 'Mandiri', 'BRI', 'GoPay', 'OVO', 'Tunai'];
 
-    const CODE_GS_TEMPLATE = `const SHEET_TX = 'Transactions';
-const SHEET_META = 'Meta';
-
-function getConfigPin_() {
-  return PropertiesService.getScriptProperties().getProperty('SYNC_PIN') || '';
-}
-
-function checkPin_(pin) {
-  const expected = getConfigPin_();
-  if (!expected) return true;
-  return String(pin || '') === String(expected);
-}
-
-function formatDateYMD_(val) {
-  if (!val) return '';
-  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val)) {
-    return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  }
-  const s = String(val).trim();
-  if (/^\\d{4}-\\d{2}-\\d{2}/.test(s)) return s.slice(0, 10);
-  const d = new Date(s);
-  if (!isNaN(d.getTime())) {
-    return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  }
-  return s.slice(0, 10);
-}
-
-function ensureSheets_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let txSheet = ss.getSheetByName(SHEET_TX);
-  if (!txSheet) {
-    txSheet = ss.insertSheet(SHEET_TX);
-    txSheet.appendRow(['id', 'tanggal', 'user', 'rekening', 'kategori', 'deskripsi', 'nominal', 'updated_at']);
-  }
-  let metaSheet = ss.getSheetByName(SHEET_META);
-  if (!metaSheet) {
-    metaSheet = ss.insertSheet(SHEET_META);
-    metaSheet.appendRow(['key', 'json_value']);
-  }
-  return { txSheet, metaSheet };
-}
-
-function readAllData_() {
-  const { txSheet, metaSheet } = ensureSheets_();
-  const lastRow = txSheet.getLastRow();
-  const transactions = [];
-  if (lastRow > 1) {
-    const rows = txSheet.getRange(2, 1, lastRow - 1, 8).getValues();
-    rows.forEach((r) => {
-      if (!r[0]) return;
-      transactions.push({
-        id: String(r[0]),
-        tanggal: formatDateYMD_(r[1]),
-        user: String(r[2] || 'Aba'),
-        rekening: String(r[3] || ''),
-        kategori: String(r[4] || ''),
-        deskripsi: String(r[5] || ''),
-        nominal: Number(r[6] || 0),
-        updated_at: String(r[7] || '')
-      });
-    });
-  }
-
-  let kategori = [];
-  let rekening = [];
-  const metaLast = metaSheet.getLastRow();
-  if (metaLast > 1) {
-    const mRows = metaSheet.getRange(2, 1, metaLast - 1, 2).getValues();
-    mRows.forEach(([k, v]) => {
-      try {
-        if (k === 'kategori') kategori = JSON.parse(v || '[]');
-        if (k === 'rekening') rekening = JSON.parse(v || '[]');
-      } catch (err) {}
-    });
-  }
-
-  return { status: 'ok', transactions, kategori, rekening };
-}
-
-function upsertTransaction_(tx) {
-  const { txSheet } = ensureSheets_();
-  const lastRow = txSheet.getLastRow();
-  const id = String(tx.id);
-  const rowValues = [
-    id,
-    formatDateYMD_(tx.tanggal),
-    String(tx.user || 'Aba'),
-    String(tx.rekening || ''),
-    String(tx.kategori || ''),
-    String(tx.deskripsi || ''),
-    Number(tx.nominal || 0),
-    new Date().toISOString()
-  ];
-
-  if (lastRow > 1) {
-    const ids = txSheet.getRange(2, 1, lastRow - 1, 1).getValues().flat().map(String);
-    const idx = ids.indexOf(id);
-    if (idx !== -1) {
-      txSheet.getRange(idx + 2, 1, 1, 8).setValues([rowValues]);
-      return;
-    }
-  }
-  txSheet.appendRow(rowValues);
-}
-
-function deleteTransaction_(id) {
-  const { txSheet } = ensureSheets_();
-  const lastRow = txSheet.getLastRow();
-  if (lastRow <= 1) return;
-  const ids = txSheet.getRange(2, 1, lastRow - 1, 1).getValues().flat().map(String);
-  const idx = ids.indexOf(String(id));
-  if (idx !== -1) txSheet.deleteRow(idx + 2);
-}
-
-function saveMeta_(key, arr) {
-  const { metaSheet } = ensureSheets_();
-  const lastRow = metaSheet.getLastRow();
-  const payload = JSON.stringify(arr || []);
-  if (lastRow > 1) {
-    const keys = metaSheet.getRange(2, 1, lastRow - 1, 1).getValues().flat().map(String);
-    const idx = keys.indexOf(key);
-    if (idx !== -1) {
-      metaSheet.getRange(idx + 2, 2).setValue(payload);
-      return;
-    }
-  }
-  metaSheet.appendRow([key, payload]);
-}
-
-function doGet(e) {
-  const pin = (e && e.parameter && e.parameter.pin) || '';
-  if (!checkPin_(pin)) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'PIN salah' }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-  const data = readAllData_();
-  return ContentService.createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  try {
-    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (!checkPin_(body.pin)) {
-      return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'PIN salah' }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    const action = body.action || 'upsert';
-    if (action === 'upsert' && body.transaction) {
-      upsertTransaction_(body.transaction);
-    } else if (action === 'delete' && body.id) {
-      deleteTransaction_(body.id);
-    } else if (action === 'sync_all') {
-      const txs = Array.isArray(body.transactions) ? body.transactions : [];
-      txs.forEach(upsertTransaction_);
-      if (Array.isArray(body.kategori)) saveMeta_('kategori', body.kategori);
-      if (Array.isArray(body.rekening)) saveMeta_('rekening', body.rekening);
-    }
-    if (Array.isArray(body.kategori)) saveMeta_('kategori', body.kategori);
-    if (Array.isArray(body.rekening)) saveMeta_('rekening', body.rekening);
-
-    const latest = readAllData_();
-    return ContentService.createTextOutput(JSON.stringify(latest))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
-
-    let transactions = [];
-    let categories = [];
-    let accounts = [];
-    let syncCfg = { url: '', pin: '', lastSync: '' };
-    let chartInstance = null;
+    let transactions = [], categories = [], accounts = [], syncCfg = { url: '', pin: '', lastSync: '' }, chartInstance = null;
 
     function normalizeDateYMD(val) {
       if (!val) return '';
       const s = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
       const d = new Date(s);
       if (!isNaN(d.getTime())) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
       return s.slice(0, 10);
     }
 
     function formatRupiah(num) {
-      return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0
-      }).format(Number(num || 0));
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(num || 0));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function loadState() {
-      try {
-        transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.tx) || '[]');
-      } catch { transactions = []; }
-      try {
-        categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.cat) || 'null') || [...DEFAULT_CATEGORIES];
-      } catch { categories = [...DEFAULT_CATEGORIES]; }
-      try {
-        accounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.acc) || 'null') || [...DEFAULT_ACCOUNTS];
-      } catch { accounts = [...DEFAULT_ACCOUNTS]; }
-      try {
-        syncCfg = { ...syncCfg, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || '{}') };
-      } catch {}
-
-      transactions = transactions.map((t) => ({
-        ...t,
-        id: String(t.id),
-        tanggal: normalizeDateYMD(t.tanggal),
-        user: t.user === 'Ama' ? 'Ama' : 'Aba',
-        nominal: Number(t.nominal || 0)
-      }));
+      try { transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.tx) || '[]'); } catch { transactions = []; }
+      try { categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.cat) || 'null') || [...DEFAULT_CATEGORIES]; } catch { categories = [...DEFAULT_CATEGORIES]; }
+      try { accounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.acc) || 'null') || [...DEFAULT_ACCOUNTS]; } catch { accounts = [...DEFAULT_ACCOUNTS]; }
+      try { syncCfg = { ...syncCfg, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || '{}') }; } catch {}
+      transactions = transactions.map((t) => ({ ...t, id: String(t.id), tanggal: normalizeDateYMD(t.tanggal), user: t.user === 'Ama' ? 'Ama' : 'Aba', nominal: Number(t.nominal || 0) }));
     }
 
     function saveLocalState() {
@@ -475,44 +235,24 @@ function doPost(e) {
     }
 
     function setSyncStatus(state, text) {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncStatusText');
-      label.textContent = text;
-      dot.className = 'w-2 h-2 rounded-full ' + (
-        state === 'ok' ? 'bg-emerald-500' :
-        state === 'busy' ? 'bg-amber-500 animate-pulse' :
-        state === 'err' ? 'bg-rose-500' : 'bg-slate-400'
-      );
+      document.getElementById('syncStatusText').textContent = text;
+      document.getElementById('syncDot').className = 'w-2 h-2 rounded-full ' + (state === 'ok' ? 'bg-emerald-500' : state === 'busy' ? 'bg-amber-500 animate-pulse' : state === 'err' ? 'bg-rose-500' : 'bg-slate-400');
     }
 
     function populateSelects() {
-      const txCat = document.getElementById('txCategory');
-      const filterCat = document.getElementById('filterCategory');
-      const curTxCat = txCat.value;
-      const curFilterCat = filterCat.value;
-
+      const txCat = document.getElementById('txCategory'), filterCat = document.getElementById('filterCategory');
+      const curTxCat = txCat.value, curFilterCat = filterCat.value;
       txCat.innerHTML = categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      filterCat.innerHTML = `<option value="ALL">Semua Kategori</option>` +
-        categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      filterCat.innerHTML = `<option value="ALL">Semua Kategori</option>` + categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       if (categories.includes(curTxCat)) txCat.value = curTxCat;
       if (curFilterCat === 'ALL' || categories.includes(curFilterCat)) filterCat.value = curFilterCat;
 
-      const txAcc = document.getElementById('txAccount');
-      const filterAcc = document.getElementById('filterAccount');
-      const curTxAcc = txAcc.value;
-      const curFilterAcc = filterAcc.value;
-
+      const txAcc = document.getElementById('txAccount'), filterAcc = document.getElementById('filterAccount');
+      const curTxAcc = txAcc.value, curFilterAcc = filterAcc.value;
       txAcc.innerHTML = accounts.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
-      filterAcc.innerHTML = `<option value="ALL">Semua Rekening</option>` +
-        accounts.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      filterAcc.innerHTML = `<option value="ALL">Semua Rekening</option>` + accounts.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
       if (accounts.includes(curTxAcc)) txAcc.value = curTxAcc;
       if (curFilterAcc === 'ALL' || accounts.includes(curFilterAcc)) filterAcc.value = curFilterAcc;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
     }
 
     function getFilteredTransactions() {
@@ -521,24 +261,20 @@ function doPost(e) {
       const account = document.getElementById('filterAccount').value;
       const category = document.getElementById('filterCategory').value;
       const search = document.getElementById('filterSearch').value.trim().toLowerCase();
-
-      return transactions
-        .filter((t) => {
-          const ymd = normalizeDateYMD(t.tanggal);
-          if (month && !ymd.startsWith(month)) return false;
-          if (user !== 'ALL' && t.user !== user) return false;
-          if (account !== 'ALL' && t.rekening !== account) return false;
-          if (category !== 'ALL' && t.kategori !== category) return false;
-          if (search && !`${t.deskripsi} ${t.kategori} ${t.rekening} ${t.user}`.toLowerCase().includes(search)) return false;
-          return true;
-        })
-        .sort((a, b) => normalizeDateYMD(b.tanggal).localeCompare(normalizeDateYMD(a.tanggal)));
+      return transactions.filter((t) => {
+        const ymd = normalizeDateYMD(t.tanggal);
+        if (month && !ymd.startsWith(month)) return false;
+        if (user !== 'ALL' && t.user !== user) return false;
+        if (account !== 'ALL' && t.rekening !== account) return false;
+        if (category !== 'ALL' && t.kategori !== category) return false;
+        if (search && !`${t.deskripsi} ${t.kategori} ${t.rekening} ${t.user}`.toLowerCase().includes(search)) return false;
+        return true;
+      }).sort((a, b) => normalizeDateYMD(b.tanggal).localeCompare(normalizeDateYMD(a.tanggal)));
     }
 
     function renderAll() {
       populateSelects();
       const filtered = getFilteredTransactions();
-
       const total = filtered.reduce((s, t) => s + Number(t.nominal || 0), 0);
       const totalAba = filtered.filter((t) => t.user === 'Aba').reduce((s, t) => s + Number(t.nominal || 0), 0);
       const totalAma = filtered.filter((t) => t.user === 'Ama').reduce((s, t) => s + Number(t.nominal || 0), 0);
@@ -549,26 +285,18 @@ function doPost(e) {
       document.getElementById('kpiAma').textContent = formatRupiah(totalAma);
 
       const accTotals = {};
-      filtered.forEach((t) => {
-        if (!t.rekening) return;
-        accTotals[t.rekening] = (accTotals[t.rekening] || 0) + Number(t.nominal || 0);
-      });
+      filtered.forEach((t) => { if (t.rekening) accTotals[t.rekening] = (accTotals[t.rekening] || 0) + Number(t.nominal || 0); });
       const topAcc = Object.entries(accTotals).sort((a, b) => b[1] - a[1])[0];
       document.getElementById('kpiTopAccount').textContent = topAcc ? `${topAcc[0]} (${formatRupiah(topAcc[1])})` : '-';
       document.getElementById('kpiLastSync').textContent = syncCfg.lastSync ? `Sync: ${syncCfg.lastSync}` : 'Sync: -';
 
       const tbody = document.getElementById('txTableBody');
       document.getElementById('tableInfo').textContent = `Menampilkan ${filtered.length} dari ${transactions.length} transaksi`;
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada transaksi sesuai filter.</td></tr>`;
-      } else {
-        tbody.innerHTML = filtered.map((t) => {
-          const badge = t.user === 'Ama'
-            ? 'bg-rose-50 text-rose-700 border-rose-200'
-            : 'bg-blue-50 text-blue-700 border-blue-200';
-          return `
-            <tr class="hover:bg-slate-50">
+      tbody.innerHTML = !filtered.length
+        ? `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada transaksi sesuai filter.</td></tr>`
+        : filtered.map((t) => {
+            const badge = t.user === 'Ama' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-blue-50 text-blue-700 border-blue-200';
+            return `<tr class="hover:bg-slate-50">
               <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(normalizeDateYMD(t.tanggal))}</td>
               <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 text-xs font-semibold rounded-full border ${badge}">${escapeHtml(t.user)}</span></td>
               <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(t.rekening)}</td>
@@ -579,68 +307,30 @@ function doPost(e) {
                 <button onclick="editTx('${escapeHtml(t.id)}')" class="text-xs text-blue-600 hover:underline">Edit</button>
                 <button onclick="deleteTx('${escapeHtml(t.id)}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
               </td>
-            </tr>
-          `;
-        }).join('');
-      }
+            </tr>`;
+          }).join('');
 
       renderChart(filtered);
     }
 
     function renderChart(filtered) {
       const catTotals = {};
-      filtered.forEach((t) => {
-        const k = t.kategori || 'Lainnya';
-        catTotals[k] = (catTotals[k] || 0) + Number(t.nominal || 0);
-      });
-
-      const labels = Object.keys(catTotals);
-      const values = Object.values(catTotals);
+      filtered.forEach((t) => { const k = t.kategori || 'Lainnya'; catTotals[k] = (catTotals[k] || 0) + Number(t.nominal || 0); });
+      const labels = Object.keys(catTotals), values = Object.values(catTotals);
       const emptyEl = document.getElementById('chartEmpty');
-
-      if (chartInstance) {
-        chartInstance.destroy();
-        chartInstance = null;
-      }
-
-      if (!labels.length) {
-        emptyEl.classList.remove('hidden');
-        return;
-      }
+      if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+      if (!labels.length) { emptyEl.classList.remove('hidden'); return; }
       emptyEl.classList.add('hidden');
-
-      const ctx = document.getElementById('categoryChart').getContext('2d');
-      chartInstance = new Chart(ctx, {
+      chartInstance = new Chart(document.getElementById('categoryChart').getContext('2d'), {
         type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Nominal (Rp)',
-            data: values,
-            backgroundColor: '#0f172a',
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { callback: (v) => 'Rp ' + Number(v).toLocaleString('id-ID') }
-            }
-          }
-        }
+        data: { labels, datasets: [{ label: 'Nominal (Rp)', data: values, backgroundColor: '#0f172a', borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => 'Rp ' + Number(v).toLocaleString('id-ID') } } } }
       });
     }
 
     function clearFilters() {
-      document.getElementById('filterMonth').value = '';
-      document.getElementById('filterUser').value = 'ALL';
-      document.getElementById('filterAccount').value = 'ALL';
-      document.getElementById('filterCategory').value = 'ALL';
-      document.getElementById('filterSearch').value = '';
+      ['filterMonth', 'filterSearch'].forEach((id) => (document.getElementById(id).value = ''));
+      ['filterUser', 'filterAccount', 'filterCategory'].forEach((id) => (document.getElementById(id).value = 'ALL'));
       renderAll();
     }
 
@@ -673,7 +363,7 @@ function doPost(e) {
       transactions = transactions.filter((t) => String(t.id) !== String(id));
       saveLocalState();
       renderAll();
-      await postToSheet({ action: 'delete', id: String(id) });
+      await sendToSheet({ action: 'delete', id: String(id) });
     }
 
     function addCustomCategory() {
@@ -681,28 +371,25 @@ function doPost(e) {
       if (!name || !name.trim()) return;
       const clean = name.trim();
       if (!categories.includes(clean)) categories.push(clean);
-      saveLocalState();
-      renderAll();
+      saveLocalState(); renderAll();
       document.getElementById('txCategory').value = clean;
-      postToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
+      sendToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
     }
 
     function addCustomAccount() {
-      const name = prompt('Nama rekening sumber baru (contoh: Blu, Jago, SeaBank):');
+      const name = prompt('Nama rekening sumber baru:');
       if (!name || !name.trim()) return;
       const clean = name.trim();
       if (!accounts.includes(clean)) accounts.push(clean);
-      saveLocalState();
-      renderAll();
+      saveLocalState(); renderAll();
       document.getElementById('txAccount').value = clean;
-      postToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
+      sendToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
     }
 
     document.getElementById('txForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const existingId = document.getElementById('txId').value;
       const tx = {
-        id: existingId || 'tx_' + Date.now(),
+        id: document.getElementById('txId').value || 'tx_' + Date.now(),
         tanggal: normalizeDateYMD(document.getElementById('txDate').value),
         user: document.getElementById('txUser').value,
         rekening: document.getElementById('txAccount').value,
@@ -710,105 +397,61 @@ function doPost(e) {
         deskripsi: document.getElementById('txDesc').value.trim(),
         nominal: Number(document.getElementById('txAmount').value || 0)
       };
-
       const idx = transactions.findIndex((t) => String(t.id) === String(tx.id));
-      if (idx !== -1) transactions[idx] = tx;
-      else transactions.unshift(tx);
-
-      saveLocalState();
-      resetForm();
-      renderAll();
-
-      await postToSheet({
-        action: 'upsert',
-        transaction: tx,
-        kategori: categories,
-        rekening: accounts
-      });
+      if (idx !== -1) transactions[idx] = tx; else transactions.unshift(tx);
+      saveLocalState(); resetForm(); renderAll();
+      await sendToSheet({ action: 'upsert', transaction: tx, kategori: categories, rekening: accounts });
     });
 
     function openSyncModal() {
       document.getElementById('syncUrlInput').value = syncCfg.url || '';
       document.getElementById('syncPinInput').value = syncCfg.pin || '';
-      document.getElementById('codeGsBox').textContent = CODE_GS_TEMPLATE;
       document.getElementById('syncModal').classList.remove('hidden');
     }
 
-    function closeSyncModal() {
-      document.getElementById('syncModal').classList.add('hidden');
-    }
-
-    function copyCodeGs() {
-      navigator.clipboard?.writeText(CODE_GS_TEMPLATE);
-      alert('Kode Code.gs berhasil disalin.');
-    }
+    function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
 
     async function saveSyncConfig() {
       syncCfg.url = document.getElementById('syncUrlInput').value.trim();
       syncCfg.pin = document.getElementById('syncPinInput').value.trim();
-      saveLocalState();
-      closeSyncModal();
+      saveLocalState(); closeSyncModal();
       await syncFromSheet(true);
     }
 
     function mergeRemoteData(payload) {
       if (!payload || payload.status !== 'ok') return false;
       const remoteTx = Array.isArray(payload.transactions) ? payload.transactions : [];
-
       if (remoteTx.length > 0) {
         const map = new Map();
         remoteTx.forEach((t) => {
           if (!t || !t.id) return;
-          map.set(String(t.id), {
-            id: String(t.id),
-            tanggal: normalizeDateYMD(t.tanggal),
-            user: t.user === 'Ama' ? 'Ama' : 'Aba',
-            rekening: String(t.rekening || ''),
-            kategori: String(t.kategori || ''),
-            deskripsi: String(t.deskripsi || ''),
-            nominal: Number(t.nominal || 0)
-          });
+          map.set(String(t.id), { id: String(t.id), tanggal: normalizeDateYMD(t.tanggal), user: t.user === 'Ama' ? 'Ama' : 'Aba', rekening: String(t.rekening || ''), kategori: String(t.kategori || ''), deskripsi: String(t.deskripsi || ''), nominal: Number(t.nominal || 0) });
         });
         transactions = Array.from(map.values());
       }
-
-      if (Array.isArray(payload.kategori) && payload.kategori.length > 0) {
-        categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...payload.kategori]));
-      }
-      if (Array.isArray(payload.rekening) && payload.rekening.length > 0) {
-        accounts = Array.from(new Set([...DEFAULT_ACCOUNTS, ...payload.rekening]));
-      }
-
+      if (Array.isArray(payload.kategori) && payload.kategori.length > 0) categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...payload.kategori]));
+      if (Array.isArray(payload.rekening) && payload.rekening.length > 0) accounts = Array.from(new Set([...DEFAULT_ACCOUNTS, ...payload.rekening]));
       syncCfg.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      saveLocalState();
-      renderAll();
+      saveLocalState(); renderAll();
       return true;
     }
 
     async function syncFromSheet(showAlert = false) {
-      if (!syncCfg.url) {
-        setSyncStatus('idle', 'Mode Lokal (Belum Sync)');
-        return;
-      }
+      if (!syncCfg.url) { setSyncStatus('idle', 'Mode Lokal (Belum Sync)'); return; }
       setSyncStatus('busy', 'Menyinkronkan...');
       try {
         const sep = syncCfg.url.includes('?') ? '&' : '?';
-        const url = `${syncCfg.url}${sep}pin=${encodeURIComponent(syncCfg.pin || '')}&t=${Date.now()}`;
-        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        const res = await fetch(`${syncCfg.url}${sep}pin=${encodeURIComponent(syncCfg.pin || '')}&t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
-        if (mergeRemoteData(data)) {
-          setSyncStatus('ok', 'Tersinkron ke Sheet');
-        } else {
-          setSyncStatus('err', data.message || 'Gagal Sync');
-          if (showAlert) alert('Sync gagal: ' + (data.message || 'Respons tidak valid'));
-        }
-      } catch (err) {
+        if (mergeRemoteData(data)) setSyncStatus('ok', 'Tersinkron ke Sheet');
+        else { setSyncStatus('err', data.message || 'Gagal Sync'); if (showAlert) alert('Sync gagal: ' + (data.message || 'Respons tidak valid')); }
+      } catch {
         setSyncStatus('err', 'Gagal Konek (Pakai Cache)');
-        if (showAlert) alert('Gagal konek ke Google Sheets. Data lokal tetap aman.');
+        if (showAlert) alert('Gagal konek ke Google Sheets.');
       }
     }
 
-    async function postToSheet(payload) {
+    async function sendToSheet(payload) {
       if (!syncCfg.url) return;
       setSyncStatus('busy', 'Mengirim ke Sheet...');
       try {
@@ -818,28 +461,34 @@ function doPost(e) {
           body: JSON.stringify({ ...payload, pin: syncCfg.pin || '' })
         });
         const data = await res.json();
-        if (mergeRemoteData(data)) {
-          setSyncStatus('ok', 'Tersinkron ke Sheet');
-        } else {
-          setSyncStatus('err', data.message || 'Gagal Simpan Sheet');
-        }
-      } catch (err) {
+        if (mergeRemoteData(data)) { setSyncStatus('ok', 'Tersinkron ke Sheet'); return; }
+      } catch {}
+
+      try {
+        const sep = syncCfg.url.includes('?') ? '&' : '?';
+        const compactPayload = JSON.stringify({
+          transaction: payload.transaction,
+          kategori: payload.kategori,
+          rekening: payload.rekening
+        });
+        const url = `${syncCfg.url}${sep}action=${encodeURIComponent(payload.action || 'upsert')}&id=${encodeURIComponent(payload.id || '')}&pin=${encodeURIComponent(syncCfg.pin || '')}&payload=${encodeURIComponent(compactPayload)}&t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        const data = await res.json();
+        if (mergeRemoteData(data)) setSyncStatus('ok', 'Tersinkron ke Sheet');
+        else setSyncStatus('err', data.message || 'Gagal Simpan Sheet');
+      } catch {
         setSyncStatus('err', 'Tersimpan Lokal (Pending Sync)');
       }
     }
 
     async function pushAllToSheet() {
-      if (!syncCfg.url) {
-        alert('Isi Web App URL dulu.');
-        return;
+      if (!syncCfg.url) { alert('Isi Web App URL dulu.'); return; }
+      setSyncStatus('busy', 'Mengirim semua data...');
+      for (const tx of transactions) {
+        await sendToSheet({ action: 'upsert', transaction: tx });
       }
-      await postToSheet({
-        action: 'sync_all',
-        transactions,
-        kategori: categories,
-        rekening: accounts
-      });
-      alert('Proses kirim cache lokal ke Sheet selesai.');
+      await sendToSheet({ action: 'sync_all', transactions: [], kategori: categories, rekening: accounts });
+      alert('Selesai mengirim semua transaksi ke tab Transaksi.');
     }
 
     function exportPDF() {
@@ -849,31 +498,19 @@ function doPost(e) {
       const total = filtered.reduce((s, t) => s + Number(t.nominal || 0), 0);
       const totalAba = filtered.filter((t) => t.user === 'Aba').reduce((s, t) => s + Number(t.nominal || 0), 0);
       const totalAma = filtered.filter((t) => t.user === 'Ama').reduce((s, t) => s + Number(t.nominal || 0), 0);
-
       doc.setFontSize(15);
       doc.text('Laporan Pengeluaran Bulanan Rumah Tangga (Aba & Ama)', 14, 16);
       doc.setFontSize(10);
       doc.text(`Total: ${formatRupiah(total)} | Aba: ${formatRupiah(totalAba)} | Ama: ${formatRupiah(totalAma)}`, 14, 23);
-
       doc.autoTable({
         startY: 28,
         head: [['Tanggal', 'User', 'Rekening', 'Kategori', 'Deskripsi', 'Nominal']],
-        body: filtered.map((t) => [
-          normalizeDateYMD(t.tanggal),
-          t.user,
-          t.rekening,
-          t.kategori,
-          t.deskripsi,
-          formatRupiah(t.nominal)
-        ])
+        body: filtered.map((t) => [normalizeDateYMD(t.tanggal), t.user, t.rekening, t.kategori, t.deskripsi, formatRupiah(t.nominal)])
       });
-
       doc.save('laporan-keuangan-aba-ama.pdf');
     }
 
-    loadState();
-    resetForm();
-    renderAll();
+    loadState(); resetForm(); renderAll();
     if (syncCfg.url) syncFromSheet(false);
   </script>
 </body>
