@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitoring Keuangan Rumah Tangga</title>
+  <title>Monitoring Keuangan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -16,12 +16,13 @@
     <header class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
       <div class="space-y-2.5">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="wallet" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Monitoring Keuangan Rumah Tangga</h1>
-            <p class="text-xs sm:text-sm text-slate-500">Income • Expense • Ambil Cash • Saldo Rekening • Scan Struk PDF</p>
+          <div id="headerWalletIcon" class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0"></div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="appTitle" class="text-xl sm:text-2xl font-bold text-slate-900">Monitoring Keuangan</h1>
+            <button type="button" onclick="editAppTitle()" title="Ubah judul"
+              class="w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition">
+              <span id="editTitleIcon"></span>
+            </button>
           </div>
         </div>
         <div id="userPills" class="flex flex-wrap items-center gap-2"></div>
@@ -33,29 +34,27 @@
           <span id="syncStatusText">Mode Lokal (Belum Sync)</span>
         </div>
         <button onclick="syncFromSheet(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync
+          <span id="btnSyncIcon"></span> Sync
         </button>
         <button onclick="openMasterModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Kelola
+          <span id="btnMasterIcon"></span> Kelola
         </button>
         <button onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">
-          <i data-lucide="cloud-cog" class="w-4 h-4"></i> Sync Setup
+          <span id="btnSetupIcon"></span> Sync Setup
         </button>
         <button onclick="exportPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700">
-          <i data-lucide="file-down" class="w-4 h-4"></i> Export PDF
+          <span id="btnPdfIcon"></span> Export PDF
         </button>
       </div>
     </header>
 
-    <!-- KPI Utama + Kartu User (Tanpa Label User 1/2/3) -->
+    <!-- KPI Utama + Kartu User -->
     <section class="space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between text-slate-500">
             <p class="text-xs font-medium">Total Pemasukan (Filter)</p>
-            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <i data-lucide="trending-up" class="w-4 h-4"></i>
-            </span>
+            <span id="kpiIncomeIcon" class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"></span>
           </div>
           <p id="kpiIncome" class="text-xl font-bold text-emerald-700 mt-1.5">Rp 0</p>
         </div>
@@ -63,9 +62,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between text-slate-500">
             <p class="text-xs font-medium">Total Pengeluaran (Filter)</p>
-            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
-              <i data-lucide="trending-down" class="w-4 h-4"></i>
-            </span>
+            <span id="kpiExpenseIcon" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center"></span>
           </div>
           <p id="kpiExpense" class="text-xl font-bold text-rose-700 mt-1.5">Rp 0</p>
         </div>
@@ -73,9 +70,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between text-slate-500">
             <p class="text-xs font-medium">Selisih Arus Kas (Filter)</p>
-            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
-              <i data-lucide="scale" class="w-4 h-4"></i>
-            </span>
+            <span id="kpiNetIcon" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"></span>
           </div>
           <p id="kpiNet" class="text-xl font-bold text-slate-900 mt-1.5">Rp 0</p>
         </div>
@@ -83,9 +78,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between text-slate-500">
             <p class="text-xs font-medium">Total Sisa Saldo Semua Rekening</p>
-            <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-              <i data-lucide="banknote" class="w-4 h-4"></i>
-            </span>
+            <span id="kpiBalanceIcon" class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"></span>
           </div>
           <p id="kpiTotalBalance" class="text-xl font-bold text-blue-700 mt-1.5">Rp 0</p>
           <p id="kpiLastSync" class="text-[11px] text-slate-400 mt-0.5">Sync: -</p>
@@ -99,7 +92,7 @@
     <section class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+          <span id="sectionBankIcon" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center"></span>
           <div>
             <h2 class="text-base font-bold text-slate-900">Sisa Saldo per Rekening</h2>
             <p class="text-xs text-slate-500">Dihitung otomatis dari Pemasukan, Pengeluaran, dan Ambil Cash.</p>
@@ -176,7 +169,7 @@
         <div class="space-y-2 border border-dashed border-slate-300 rounded-2xl p-3 bg-slate-50/70">
           <div class="flex items-center justify-between gap-2">
             <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-              <i data-lucide="scan-line" class="w-4 h-4"></i> Upload Struk (Auto Scan B/W)
+              <span id="scanLabelIcon"></span> Upload Struk (Auto Scan B/W)
             </label>
             <button type="button" id="btnClearReceipt" onclick="clearReceipt()" class="hidden text-xs text-rose-600 hover:underline">Hapus Struk</button>
           </div>
@@ -187,7 +180,7 @@
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 flex items-center justify-center gap-2">
-          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Simpan Transaksi
+          <span id="btnSaveIcon"></span> Simpan Transaksi
         </button>
       </form>
 
@@ -323,16 +316,17 @@
   </div>
 
   <script>
-    const STORAGE_KEYS = { tx: 'rt_v5_tx', users: 'rt_v5_users', icons: 'rt_v5_icons', cat: 'rt_v5_cat', acc: 'rt_v5_acc', cfg: 'rt_v5_cfg' };
+    const DEFAULT_APP_TITLE = 'Monitoring Keuangan';
+    const STORAGE_KEYS = { tx: 'rt_v6_tx', title: 'rt_v6_title', users: 'rt_v6_users', icons: 'rt_v6_icons', cat: 'rt_v6_cat', acc: 'rt_v6_acc', cfg: 'rt_v6_cfg' };
     const DEFAULT_USERS = ['Nurul Ainul', 'Adi Aulia', 'Aruna Mazaya'];
     const USER_ICON_OPTIONS = ['user', 'user-check', 'sparkles', 'smile', 'heart', 'crown', 'shield', 'briefcase'];
     const DEFAULT_CATEGORIES = ['Belanja Harian / Dapur', 'Tagihan & Utilitas', 'Transportasi & BBM', 'Makan di Luar', 'Kesehatan', 'Pendidikan & Anak', 'Gaji / Bonus', 'Lainnya'];
     const DEFAULT_ACCOUNTS = ['BCA', 'Bank Jago', 'Mandiri', 'BRI', 'BNI', 'CIMB Niaga', 'Permata Bank', 'Seabank', 'Aladin Syariah', 'GoPay', 'OVO', 'Tunai'];
     const USER_STYLES = [
-      { card: 'border-blue-200', title: 'text-blue-700', val: 'text-blue-950', pill: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-600' },
-      { card: 'border-emerald-200', title: 'text-emerald-700', val: 'text-emerald-950', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-600' },
-      { card: 'border-rose-200', title: 'text-rose-700', val: 'text-rose-950', pill: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-600' },
-      { card: 'border-amber-200', title: 'text-amber-700', val: 'text-amber-950', pill: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-600' }
+      { card: 'border-blue-200', title: 'text-blue-700', val: 'text-blue-950', pill: 'bg-blue-50 text-blue-700 border-blue-200' },
+      { card: 'border-emerald-200', title: 'text-emerald-700', val: 'text-emerald-950', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { card: 'border-rose-200', title: 'text-rose-700', val: 'text-rose-950', pill: 'bg-rose-50 text-rose-700 border-rose-200' },
+      { card: 'border-amber-200', title: 'text-amber-700', val: 'text-amber-950', pill: 'bg-amber-50 text-amber-700 border-amber-200' }
     ];
     const BANK_CATALOG = {
       'bank jago': { label: 'Bank Jago', short: 'J', bg: '#f59e0b', fg: '#111827', img: './assets/banks/jago.png' },
@@ -349,10 +343,53 @@
       'tunai': { label: 'Tunai', short: 'CASH', bg: '#334155', fg: '#ffffff', img: '' }
     };
 
-    let transactions = [], users = [], userIcons = {}, categories = [], accounts = [], syncCfg = { url: '', pin: '', lastSync: '' };
+    const SVG_ICONS = {
+      wallet: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+      pencil: '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+      'refresh-cw': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+      'sliders-horizontal': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/></svg>',
+      'cloud-cog': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><circle cx="12" cy="14" r="2"/></svg>',
+      'file-down': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>',
+      'trending-up': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+      'trending-down': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>',
+      scale: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/></svg>',
+      banknote: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg>',
+      landmark: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>',
+      'scan-line': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" x2="17" y1="12" y2="12"/></svg>',
+      'check-circle-2': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+      user: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      'user-check': '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>',
+      sparkles: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+      smile: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>',
+      heart: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      crown: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
+      shield: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+      briefcase: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
+    };
+
+    let appTitle = DEFAULT_APP_TITLE, transactions = [], users = [], userIcons = {}, categories = [], accounts = [], syncCfg = { url: '', pin: '', lastSync: '' };
     let currentReceiptDataUrl = '', chartInstance = null, activePickerTarget = 'txAccount';
 
-    function refreshIcons() { if (window.lucide) lucide.createIcons(); }
+    function svgIcon(name, cls = 'w-4 h-4') {
+      const raw = SVG_ICONS[name] || SVG_ICONS.user;
+      return raw.replace(/class="w-[0-9.]+ h-[0-9.]+"/, `class="${cls}"`);
+    }
+    function mountStaticIcons() {
+      document.getElementById('headerWalletIcon').innerHTML = svgIcon('wallet', 'w-5 h-5');
+      document.getElementById('editTitleIcon').innerHTML = svgIcon('pencil', 'w-3.5 h-3.5');
+      document.getElementById('btnSyncIcon').innerHTML = svgIcon('refresh-cw', 'w-4 h-4');
+      document.getElementById('btnMasterIcon').innerHTML = svgIcon('sliders-horizontal', 'w-4 h-4');
+      document.getElementById('btnSetupIcon').innerHTML = svgIcon('cloud-cog', 'w-4 h-4');
+      document.getElementById('btnPdfIcon').innerHTML = svgIcon('file-down', 'w-4 h-4');
+      document.getElementById('kpiIncomeIcon').innerHTML = svgIcon('trending-up', 'w-4 h-4');
+      document.getElementById('kpiExpenseIcon').innerHTML = svgIcon('trending-down', 'w-4 h-4');
+      document.getElementById('kpiNetIcon').innerHTML = svgIcon('scale', 'w-4 h-4');
+      document.getElementById('kpiBalanceIcon').innerHTML = svgIcon('banknote', 'w-4 h-4');
+      document.getElementById('sectionBankIcon').innerHTML = svgIcon('landmark', 'w-4 h-4');
+      document.getElementById('scanLabelIcon').innerHTML = svgIcon('scan-line', 'w-4 h-4');
+      document.getElementById('btnSaveIcon').innerHTML = svgIcon('check-circle-2', 'w-4 h-4');
+    }
+
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
     function formatRupiah(num) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(num || 0)); }
     function normalizeDateYMD(val) {
@@ -365,6 +402,7 @@
     }
 
     function loadState() {
+      try { appTitle = localStorage.getItem(STORAGE_KEYS.title) || DEFAULT_APP_TITLE; } catch { appTitle = DEFAULT_APP_TITLE; }
       try { transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.tx) || '[]'); } catch { transactions = []; }
       try { users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || 'null') || [...DEFAULT_USERS]; } catch { users = [...DEFAULT_USERS]; }
       try { userIcons = JSON.parse(localStorage.getItem(STORAGE_KEYS.icons) || '{}') || {}; } catch { userIcons = {}; }
@@ -379,6 +417,7 @@
 
     function saveLocalState() {
       try {
+        localStorage.setItem(STORAGE_KEYS.title, appTitle);
         localStorage.setItem(STORAGE_KEYS.tx, JSON.stringify(transactions));
         localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
         localStorage.setItem(STORAGE_KEYS.icons, JSON.stringify(userIcons));
@@ -386,6 +425,15 @@
         localStorage.setItem(STORAGE_KEYS.acc, JSON.stringify(accounts));
         localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(syncCfg));
       } catch { alert('Memori lokal penuh karena foto struk. Coba export PDF atau hapus beberapa struk lama.'); }
+    }
+
+    async function editAppTitle() {
+      const next = prompt('Masukkan judul aplikasi:', appTitle);
+      if (!next || !next.trim()) return;
+      appTitle = next.trim();
+      saveLocalState();
+      renderAll();
+      await syncMeta();
     }
 
     function getUserStyle(name) { return USER_STYLES[Math.max(0, users.indexOf(name)) % USER_STYLES.length]; }
@@ -500,6 +548,9 @@
     }
 
     function renderAll() {
+      document.getElementById('appTitle').textContent = appTitle || DEFAULT_APP_TITLE;
+      document.title = appTitle || DEFAULT_APP_TITLE;
+
       populateSelects();
       const filtered = getFilteredTransactions();
       const inc = filtered.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.nominal || 0), 0);
@@ -513,8 +564,8 @@
       document.getElementById('kpiTotalBalance').textContent = formatRupiah(Object.values(bal).reduce((s, v) => s + Number(v || 0), 0));
       document.getElementById('accountBalanceGrid').innerHTML = Object.entries(bal).map(([acc, v]) => `<div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70 space-y-1.5"><div class="flex items-center gap-2">${renderBankCircle(acc, 'w-7 h-7 text-[8px]')}<p class="text-xs font-medium text-slate-700 truncate">${escapeHtml(acc)}</p></div><p class="text-sm font-bold ${v < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatRupiah(v)}</p></div>`).join('');
 
-      document.getElementById('userPills').innerHTML = users.map((u) => { const st = getUserStyle(u); return `<button type="button" onclick="quickFilterUser('${escapeHtml(u)}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${st.pill}"><i data-lucide="${escapeHtml(userIcons[u] || 'user')}" class="w-3.5 h-3.5"></i>${escapeHtml(u)}</button>`; }).join('');
-      document.getElementById('userKpiGrid').innerHTML = users.map((u) => { const st = getUserStyle(u); const spent = filtered.filter((t) => t.user === u && (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0); return `<div class="bg-white border ${st.card} rounded-2xl p-4 shadow-sm flex items-center justify-between"><div><p class="text-xs font-semibold ${st.title}">${escapeHtml(u)}</p><p class="text-xl font-bold ${st.val} mt-1">${formatRupiah(spent)}</p></div><span class="w-9 h-9 rounded-2xl ${st.pill} border flex items-center justify-center"><i data-lucide="${escapeHtml(userIcons[u] || 'user')}" class="w-4 h-4"></i></span></div>`; }).join('');
+      document.getElementById('userPills').innerHTML = users.map((u) => { const st = getUserStyle(u); return `<button type="button" onclick="quickFilterUser('${escapeHtml(u)}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${st.pill}">${svgIcon(userIcons[u] || 'user', 'w-3.5 h-3.5')}${escapeHtml(u)}</button>`; }).join('');
+      document.getElementById('userKpiGrid').innerHTML = users.map((u) => { const st = getUserStyle(u); const spent = filtered.filter((t) => t.user === u && (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0); return `<div class="bg-white border ${st.card} rounded-2xl p-4 shadow-sm flex items-center justify-between"><div><p class="text-xs font-semibold ${st.title}">${escapeHtml(u)}</p><p class="text-xl font-bold ${st.val} mt-1">${formatRupiah(spent)}</p></div><span class="w-9 h-9 rounded-2xl ${st.pill} border flex items-center justify-center">${svgIcon(userIcons[u] || 'user', 'w-4 h-4')}</span></div>`; }).join('');
 
       const tbody = document.getElementById('txTableBody');
       document.getElementById('tableInfo').textContent = `Menampilkan ${filtered.length} dari ${transactions.length} transaksi`;
@@ -528,7 +579,6 @@
 
       syncPickerButtons();
       renderChart(filtered);
-      refreshIcons();
     }
 
     function renderChart(filtered) {
@@ -553,16 +603,15 @@
       const idx = transactions.findIndex((t) => String(t.id) === String(tx.id));
       if (idx !== -1) transactions[idx] = tx; else transactions.unshift(tx);
       saveLocalState(); resetForm(); renderAll();
-      await sendToSheet({ action: 'upsert', transaction: tx, users, userIcons, kategori: categories, rekening: accounts });
+      await sendToSheet({ action: 'upsert', transaction: tx, appTitle, users, userIcons, kategori: categories, rekening: accounts });
     });
 
-    function openMasterModal() { renderMasterLists(); document.getElementById('masterModal').classList.remove('hidden'); refreshIcons(); }
+    function openMasterModal() { renderMasterLists(); document.getElementById('masterModal').classList.remove('hidden'); }
     function closeMasterModal() { document.getElementById('masterModal').classList.add('hidden'); }
     function renderMasterLists() {
-      document.getElementById('userListModal').innerHTML = users.map((u, i) => `<li class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-sm font-medium truncate">${escapeHtml(u)}</span><div class="flex gap-2 shrink-0"><button type="button" onclick="renameUser(${i})" class="text-xs text-blue-600 hover:underline">Ubah</button><button type="button" onclick="removeUser(${i})" class="text-xs text-rose-600 hover:underline">Hapus</button></div></div><div class="flex flex-wrap gap-1">${USER_ICON_OPTIONS.map((ic) => `<button type="button" onclick="setUserIcon('${escapeHtml(u)}','${ic}')" class="w-7 h-7 rounded-lg border flex items-center justify-center ${userIcons[u] === ic ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}"><i data-lucide="${ic}" class="w-3.5 h-3.5"></i></button>`).join('')}</div></li>`).join('');
+      document.getElementById('userListModal').innerHTML = users.map((u, i) => `<li class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-sm font-medium truncate">${escapeHtml(u)}</span><div class="flex gap-2 shrink-0"><button type="button" onclick="renameUser(${i})" class="text-xs text-blue-600 hover:underline">Ubah</button><button type="button" onclick="removeUser(${i})" class="text-xs text-rose-600 hover:underline">Hapus</button></div></div><div class="flex flex-wrap gap-1">${USER_ICON_OPTIONS.map((ic) => `<button type="button" onclick="setUserIcon('${escapeHtml(u)}','${ic}')" class="w-7 h-7 rounded-lg border flex items-center justify-center ${userIcons[u] === ic ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${svgIcon(ic, 'w-3.5 h-3.5')}</button>`).join('')}</div></li>`).join('');
       document.getElementById('accountListModal').innerHTML = accounts.map((a) => `<li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm"><span class="inline-flex items-center gap-2">${renderBankCircle(a, 'w-5 h-5 text-[7px]')}${escapeHtml(a)}</span><button type="button" onclick="removeAccount('${escapeHtml(a)}')" class="text-xs text-rose-600 hover:underline">Hapus</button></li>`).join('');
       document.getElementById('categoryListModal').innerHTML = categories.map((c) => `<li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm"><span>${escapeHtml(c)}</span><button type="button" onclick="removeCategory('${escapeHtml(c)}')" class="text-xs text-rose-600 hover:underline">Hapus</button></li>`).join('');
-      refreshIcons();
     }
     async function setUserIcon(u, ic) { userIcons[u] = ic; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function addUserFromModal() { const v = document.getElementById('newUserInput').value.trim(); if (!v || users.includes(v)) return; users.push(v); userIcons[v] = 'user'; document.getElementById('newUserInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
@@ -572,7 +621,7 @@
     async function removeAccount(n) { accounts = accounts.filter((a) => a !== n); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function addCategoryFromModal() { const v = document.getElementById('newCategoryInput').value.trim(); if (!v || categories.includes(v)) return; categories.push(v); document.getElementById('newCategoryInput').value = ''; saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
     async function removeCategory(n) { categories = categories.filter((c) => c !== n); saveLocalState(); renderMasterLists(); renderAll(); await syncMeta(); }
-    async function syncMeta() { await sendToSheet({ action: 'sync_all', transactions: [], users, userIcons, kategori: categories, rekening: accounts }); }
+    async function syncMeta() { await sendToSheet({ action: 'sync_all', transactions: [], appTitle, users, userIcons, kategori: categories, rekening: accounts }); }
 
     function setSyncStatus(st, txt) { document.getElementById('syncStatusText').textContent = txt; document.getElementById('syncDot').className = 'w-2 h-2 rounded-full ' + (st === 'ok' ? 'bg-emerald-500' : st === 'busy' ? 'bg-amber-500 animate-pulse' : st === 'err' ? 'bg-rose-500' : 'bg-slate-400'); }
     function openSyncModal() { document.getElementById('syncUrlInput').value = syncCfg.url || ''; document.getElementById('syncPinInput').value = syncCfg.pin || ''; document.getElementById('syncModal').classList.remove('hidden'); }
@@ -587,6 +636,7 @@
         remoteTx.forEach((t) => { if (!t?.id) return; map.set(String(t.id), { id: String(t.id), tanggal: normalizeDateYMD(t.tanggal), type: t.type || 'expense', user: String(t.user || users[0] || ''), rekening: String(t.rekening || ''), rekening_tujuan: String(t.rekening_tujuan || ''), kategori: String(t.kategori || ''), deskripsi: String(t.deskripsi || ''), nominal: Number(t.nominal || 0), struk: String(t.struk || '') }); });
         transactions = Array.from(map.values());
       }
+      if (payload.appTitle) appTitle = String(payload.appTitle);
       if (payload.hasUsers && Array.isArray(payload.users) && payload.users.length) users = payload.users.map(String);
       if (payload.userIcons && typeof payload.userIcons === 'object') userIcons = { ...userIcons, ...payload.userIcons };
       if (payload.hasKategori && Array.isArray(payload.kategori)) categories = payload.kategori.map(String);
@@ -622,7 +672,7 @@
       const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape' }), filtered = getFilteredTransactions(), bal = computeAccountBalances();
       const inc = filtered.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.nominal || 0), 0);
       const exp = filtered.filter((t) => (t.type || 'expense') === 'expense').reduce((s, t) => s + Number(t.nominal || 0), 0);
-      doc.setFontSize(15); doc.text('Laporan Keuangan Rumah Tangga', 14, 15);
+      doc.setFontSize(15); doc.text(`Laporan ${appTitle || DEFAULT_APP_TITLE}`, 14, 15);
       doc.setFontSize(9.5); doc.text(`Pemasukan: ${formatRupiah(inc)} | Pengeluaran: ${formatRupiah(exp)} | Selisih: ${formatRupiah(inc - exp)}`, 14, 22);
       doc.setFontSize(8.5); doc.text(`Sisa Saldo — ${Object.entries(bal).map(([k, v]) => `${k}: ${formatRupiah(v)}`).join(' • ')}`, 14, 28, { maxWidth: 270 });
       doc.autoTable({ startY: 34, head: [['Tanggal', 'Jenis', 'User', 'Rekening', 'Kategori', 'Deskripsi', 'Nominal']], body: filtered.map((t) => [normalizeDateYMD(t.tanggal), t.type === 'income' ? 'Income' : t.type === 'cash_withdrawal' ? 'Ambil Cash' : 'Expense', t.user, t.type === 'cash_withdrawal' ? `${t.rekening} -> ${t.rekening_tujuan || 'Tunai'}` : t.rekening, t.type === 'cash_withdrawal' ? 'Tarik Tunai' : t.kategori, t.deskripsi, formatRupiah(t.nominal)]) });
@@ -639,10 +689,10 @@
           col++; if (col >= 3) { col = 0; x = 14; y += boxH + 6; } else x += boxW + 6;
         });
       }
-      doc.save('laporan-keuangan-rumah-tangga.pdf');
+      doc.save('laporan-keuangan.pdf');
     }
 
-    loadState(); resetForm(); renderAll();
+    mountStaticIcons(); loadState(); resetForm(); renderAll();
     if (syncCfg.url) syncFromSheet(false);
   </script>
 </body>
